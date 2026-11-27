@@ -1,0 +1,21 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+node_modules/
