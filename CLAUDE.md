@@ -15,16 +15,16 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 
 | Layer | Choice |
 |---|---|
-| Frontend | Flutter (web target, PWA), Riverpod (codegen), go_router, supabase_flutter |
+| Frontend | Flutter 3.50.1 (web target, PWA), Riverpod 3 (plain providers, no codegen), go_router, supabase_flutter. Note: Material is imported from `package:material_ui/material_ui.dart` in this Flutter version |
 | Backend | Supabase free tier: Auth, Postgres + RLS, Postgres functions (RPC), pg_cron, Realtime (sparingly), Edge Functions (web push) |
-| Region | Supabase Mumbai (ap-south-1) |
-| Hosting | Cloudflare Pages (`*.pages.dev`, no custom domain yet), deployed by GitHub Actions |
+| Supabase project | ref `tpdruaepnvuqlmofgbhj`, Mumbai (ap-south-1). URL + publishable key live in `app/lib/app/env.dart` (public values) |
+| Hosting | GitHub Pages at https://andie33.github.io/hunter-system/ (repo is public), deployed by `.github/workflows/deploy.yml` on push to `main`. Cloudflare Pages deferred to public beta |
 | Auth | Google sign-in only for now (email OTP + Brevo SMTP deferred to public beta) |
 | Prayer times | `adhan` Dart package, client-side. Defaults: Karachi method, Hanafi Asr |
 
 ## Decisions made
 
-- Hosting: Cloudflare Pages. No custom domain for now.
+- Hosting: GitHub Pages for the personal prototype (no extra accounts). No custom domain.
 - Minimum age **13**. Under-18 accounts never show their area publicly and are excluded from
   public area/city ladders; they appear only on friends / party / league boards.
 - Journal & Deen privacy: **owner-only RLS** (no client-side encryption in the prototype).
@@ -56,6 +56,17 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 8. Never commit secrets. Public values (Supabase URL, anon/publishable key) are fine in config;
    everything else lives in GitHub Actions secrets or Supabase secrets.
 
+## How to work in this repo
+
+- Flutter SDK: `/opt/flutter/bin` in the cloud container (install 3.50.1 if missing).
+- Build exactly like CI: `cd app && flutter build web --release --base-href /hunter-system/ --no-web-resources-cdn --web-content-hash`.
+- Database: `tools/sb.sh migrate` applies new `supabase/migrations/*.sql` + seeds via the Supabase
+  Management API (token injected by the session's network proxy; never stored in the repo).
+  `tools/sb.sh file supabase/tests/<test>.sql` runs a test (each test rolls itself back).
+- PWA: our own `app/web/sw.js`; `app/web/flutter_bootstrap.js` deliberately omits Flutter's
+  deprecated service worker (it would unregister ours). Routing uses hash URLs (`/#/install`),
+  which GitHub Pages needs.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -72,8 +83,8 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 
 - [x] Plan approved, repo created (`Andie33/hunter-system`)
-- [ ] M0. Accounts: Cloudflare + API token in GitHub secrets, Supabase project
-- [ ] M1. Live app: skeleton, installable PWA, auto deploy, Google sign-in, profile + areas
+- [x] M0. Accounts: Supabase project created (GitHub Pages replaces Cloudflare)
+- [ ] M1. Live app: skeleton, installable PWA, auto deploy, Google sign-in, profile + areas — *built; waiting for owner to enable Pages + Google provider and test on phone*
 - [ ] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding
 - [ ] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats
 - [ ] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)

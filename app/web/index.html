@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Hunter System: level up your real life.">
+  <meta name="theme-color" content="#0A0C14">
+
+  <!-- iOS: install to home screen -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hunter">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Hunter System</title>
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #0A0C14; }
+    #splash { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      font: 600 13px/1.4 system-ui, sans-serif; letter-spacing: .2em; color: #3BE8FF;
+      transition: opacity .3s; }
+    #splash img { width: 96px; height: 96px; animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.06); filter: drop-shadow(0 0 14px #3BE8FF); } }
+  </style>
+</head>
+<body>
+  <div id="splash"><img src="icons/Icon-192.png" alt=""><div>SYSTEM LOADING…</div></div>
+
+  <script>
+    // Android/desktop Chrome: keep the install prompt so the app can show its own "Install" button.
+    window.hsInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); window.hsInstallPrompt = e;
+    });
+    window.hsCanInstall = function () { return !!window.hsInstallPrompt; };
+    window.hsInstall = function () {
+      if (!window.hsInstallPrompt) return;
+      window.hsInstallPrompt.prompt(); window.hsInstallPrompt = null;
+    };
+    window.hsIsStandalone = function () {
+      return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    };
+    // Remove the HTML splash once Flutter draws its first frame.
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      if (s) { s.style.opacity = 0; setTimeout(function () { s.remove(); }, 300); }
+      // Make sure everything this page loaded is available offline next time.
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          var urls = performance.getEntriesByType('resource').map(function (r) { return r.name; })
+            .filter(function (u) { return u.indexOf(location.origin) === 0; });
+          urls.push(new URL('./', document.baseURI).href);
+          if (reg.active) reg.active.postMessage({ type: 'cache-urls', urls: urls });
+        });
+      }
+    });
+    // Our own service worker (offline app shell; push comes later).
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

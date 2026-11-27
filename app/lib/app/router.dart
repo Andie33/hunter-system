@@ -1,0 +1,66 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/home/presentation/home_screen.dart';
+import '../features/install_guide/presentation/install_guide_screen.dart';
+import '../features/profile/presentation/profile_setup_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
+import 'app_gate.dart';
+import 'theme.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final gate = ref.watch(appGateProvider);
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: gate,
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+      // The install guide is reachable in every state.
+      if (loc == '/install') return null;
+      switch (gate.status) {
+        case GateStatus.loading:
+        case GateStatus.error:
+          return loc == '/loading' ? null : '/loading';
+        case GateStatus.signedOut:
+          return loc == '/sign-in' ? null : '/sign-in';
+        case GateStatus.needsProfile:
+          return loc == '/setup' ? null : '/setup';
+        case GateStatus.ready:
+          return (loc == '/loading' || loc == '/sign-in') ? '/' : null; // /setup stays reachable for editing
+      }
+    },
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/loading', builder: (_, _) => const _LoadingScreen()),
+      GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/setup', builder: (_, _) => const ProfileSetupScreen()),
+      GoRoute(path: '/install', builder: (_, _) => const InstallGuideScreen()),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+    ],
+  );
+});
+
+class _LoadingScreen extends ConsumerWidget {
+  const _LoadingScreen();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gate = ref.watch(appGateProvider);
+    return Scaffold(
+      body: Center(
+        child: ListenableBuilder(
+          listenable: gate,
+          builder: (context, _) => gate.status == GateStatus.error
+              ? Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Text('Connection to the System failed.', style: TextStyle(color: HsColors.textDim)),
+                  const SizedBox(height: 12),
+                  TextButton(onPressed: gate.refresh, child: const Text('RETRY')),
+                ])
+              : const CircularProgressIndicator(),
+        ),
+      ),
+    );
+  }
+}
