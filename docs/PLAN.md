@@ -86,7 +86,15 @@ busy_mode_until, is_admin), `user_settings`, `group_members`, `push_subscription
 `area_wars`, `area_war_entries`, `group_wars`, `area_roles`, `title_holders`,
 `co_focus_raids`, `raid_members`, `race_events`.
 
-## Build steps
+## Current scope: personal prototype (owner + 4 bots)
+
+Milestones M0–M8 are listed in `CLAUDE.md`. The bots are `profiles.is_bot = true` rows driven
+by an hourly pg_cron simulation that goes through the same server functions as real players.
+
+Deferred until the public beta: Brevo/email OTP, sisters-only mode, block/report, group wars,
+admin UI, exhaustive pgTAP suites, minors handling on public boards.
+
+## Original full build steps (public-beta scope, kept for later)
 
 **A. Foundation**
 0. Accounts: GitHub (done), Cloudflare + API token, Supabase project. (Google OAuth + Brevo in step 2.)

@@ -4,9 +4,10 @@ Gamified self-improvement app that turns real life into an RPG. A "System" gives
 quests, real actions raise stats, and players climb E→S ranks against friends and others
 in their area of the city. Goal: pull people away from procrastination and doomscrolling.
 
-This repo is the **web prototype (installable PWA)** for public beta testing in
-**Islamabad, Pakistan** (Muslim audience, anyone 13+ can join). The Flutter code will be
-reused for the native iOS/Android app later.
+This repo is the **web prototype (installable PWA)**. Long-term target: public beta in
+**Islamabad, Pakistan** (Muslim audience, anyone 13+). **Current scope: a personal prototype
+for the owner only**, with 4 simulated bot players so social/competitive features show real
+activity. The Flutter code will be reused for the native iOS/Android app later.
 
 Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 
@@ -18,8 +19,7 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 | Backend | Supabase free tier: Auth, Postgres + RLS, Postgres functions (RPC), pg_cron, Realtime (sparingly), Edge Functions (web push) |
 | Region | Supabase Mumbai (ap-south-1) |
 | Hosting | Cloudflare Pages (`*.pages.dev`, no custom domain yet), deployed by GitHub Actions |
-| Auth | Email OTP / magic link + Google sign-in |
-| Email (SMTP) | Brevo free tier (no domain owned; Supabase's built-in SMTP can't email the public) |
+| Auth | Google sign-in only for now (email OTP + Brevo SMTP deferred to public beta) |
 | Prayer times | `adhan` Dart package, client-side. Defaults: Karachi method, Hanafi Asr |
 
 ## Decisions made
@@ -30,6 +30,13 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 - Journal & Deen privacy: **owner-only RLS** (no client-side encryption in the prototype).
   Privacy text must honestly state that the admin does not read entries.
 - Block + report exist from the first social step.
+- **Personal-prototype scope:** owner is the only real user. Skipped for now (kept in
+  `docs/PLAN.md` for later): Brevo/email login, sisters-only mode, block/report, group wars,
+  admin UI (SQL scripts only), exhaustive test suites. Security rules below still apply.
+- **Bots:** 4 bot profiles (`profiles.is_bot = true`), clearly labelled "BOT" in the UI, each
+  with a personality (gym regular, studious, inconsistent streak-breaker, rubber-band rival
+  that stays near the owner's XP). An hourly pg_cron job simulates their activity through the
+  same server functions/tables real players use. Removable with one admin SQL script.
 - Original identity only: no anime names, characters, art, logos or copied UI. Placeholder art.
 
 ## Non-negotiable security rules
@@ -62,29 +69,16 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 
 ## Progress
 
-Build plan (details in `docs/PLAN.md`):
+Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 
 - [x] Plan approved, repo created (`Andie33/hunter-system`)
-- [ ] 0. Accounts: Cloudflare + API token in GitHub secrets, Supabase project
-- [ ] 1. App skeleton + PWA + auto deploy
-- [ ] 2. Auth (email OTP via Brevo, Google) + profile + areas + groups
-- [ ] 3. System UI kit (pop-ups, XP ticker, level-up, sfx, haptics)
-- [ ] 4. Server scoring engine + tests
-- [ ] 5. Awakening onboarding
-- [ ] 6. Daily quests, penalties, rank-on-the-line, shields/rest/busy, comeback
-- [ ] 7. STR (exercises, programs, logger, muscle ranks, heatmap)
-- [ ] 8. INT + DIS
-- [ ] 9. Journal (WIS)
-- [ ] 10. Deen (private)
-- [ ] 11. Other stats + hidden Balance
-- [ ] 12. Procrastination boss, dungeons, titles, chests
-- [ ] 13. Avatar  → **Beta checkpoint 1**
-- [ ] 14. Friends, parties, vows, block/report
-- [ ] 15. Ladders + sisters-only separation
-- [ ] 16. Leagues, seasons, rivals, duels
-- [ ] 17. Feed, social comparison, competitive pressure
-- [ ] 18. Area wars + group wars
-- [ ] 19. Co-focus raids
-- [ ] 20. Web push notifications
-- [ ] 21. End-of-day recap card
-- [ ] 22. Admin scripts, security review, perf pass, README, TESTING.md, final deploy
+- [ ] M0. Accounts: Cloudflare + API token in GitHub secrets, Supabase project
+- [ ] M1. Live app: skeleton, installable PWA, auto deploy, Google sign-in, profile + areas
+- [ ] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding
+- [ ] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats
+- [ ] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
+- [ ] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
+- [ ] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
+- [ ] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features
+- [ ] M8. (Optional) Web push notifications
+- [ ] Wrap-up: README, admin SQL scripts (incl. remove bots), light security review
