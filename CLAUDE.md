@@ -100,6 +100,18 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
   busy mode in Settings. Dev preview `/#/dev/home` uses an in-memory fake (`devGameRepository`).
   Tests: `supabase/tests/m3_daily_loop.sql`.
 
+## Gym, journal, Deen (M4)
+
+- Gym: `log_workout(sets jsonb, minutes, program, day_index, title)` stores sets, flags PRs (estimated 1RM, Epley,
+  reps capped at 12), gives STR XP (20 + 6/set, max 200, +25 per PR, first 2 workouts/day) and recomputes
+  `muscle_ranks` (best lift ÷ body weight ÷ exercise standard; 1.0 = B; −1 tier per 3 idle weeks after 2).
+  60 exercises + 4 programs in `supabase/seed/gym_library.sql`. Body weight is private (`set_body_weight`).
+- Journal: `submit_journal_entry` verifies (50+ words free, prompts answered, typing time ≥ 0.5 s/word, < half
+  pasted) and writes metadata to `journal_log`; scoring only reads `journal_log`. Owner can edit/delete entries.
+- Deen: client writes `deen_*` directly (owner-only RLS, all ops). Prayer times via `adhan` (Karachi, Hanafi).
+- Quest verifications now include `workout` and `journal`. Tests: `supabase/tests/m4_gym_journal_deen.sql`.
+- App tabs: Today / Gym / Focus / You (hub: journal, quit streaks, Deen, settings).
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -119,8 +131,8 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 - [x] M0. Accounts: Supabase project created (GitHub Pages replaces Cloudflare)
 - [x] M1. Live app: skeleton, installable PWA, auto deploy, Google sign-in, profile + areas
 - [x] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding
-- [ ] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats — *built; waiting for owner's phone test*
-- [ ] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
+- [x] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats (built; owner said to continue through all milestones)
+- [x] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
 - [ ] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
 - [ ] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
 - [ ] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features

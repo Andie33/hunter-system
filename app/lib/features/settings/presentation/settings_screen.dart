@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/feedback/feedback.dart';
+import '../../deen/data/deen_repository.dart';
 import '../../game/data/game_repository.dart';
 import '../../game/domain/models.dart';
 import '../../game/domain/today.dart';
@@ -43,6 +44,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const Divider(color: HsColors.surfaceHigh),
             const _GameSettings(),
+            const _DeenToggle(),
             const Divider(color: HsColors.surfaceHigh),
             ListTile(
               leading: const Icon(Icons.badge_outlined),
@@ -223,6 +225,26 @@ class _FocusStatsDialogState extends State<_FocusStatsDialog> {
           child: Text('SAVE (${_sel.length}/3)'),
         ),
       ],
+    );
+  }
+}
+
+class _DeenToggle extends ConsumerWidget {
+  const _DeenToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(deenEnabledProvider).value;
+    if (on == null) return const SizedBox.shrink();
+    return SwitchListTile(
+      secondary: const Icon(Icons.mosque_outlined),
+      title: const Text('Private Deen tracker'),
+      subtitle: const Text('Only you see it. Earns no XP. Turning it off keeps your data.'),
+      value: on,
+      onChanged: (v) async {
+        await ref.read(deenRepositoryProvider).setEnabled(v);
+        ref.invalidate(deenEnabledProvider);
+      },
     );
   }
 }

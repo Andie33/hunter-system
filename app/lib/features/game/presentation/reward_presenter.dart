@@ -73,6 +73,14 @@ Future<void> presentReward(BuildContext context, WidgetRef ref, AwardResult r, {
             to: e.to,
             caption: '$stat is now ${e.to}-Rank. Mubarak ho!',
             color: rankColor(e.to));
+      case 'muscle_rank':
+        fx.play(Fx.rankup);
+        await showLevelUp(context,
+            headline: 'MUSCLE RANK UP',
+            from: e.from,
+            to: e.to,
+            caption: '${e.stat} is now ${e.to}-Rank. Strong!',
+            color: rankColor(e.to));
       case 'hunter_level':
         fx.play(Fx.levelup);
         await showLevelUp(context,

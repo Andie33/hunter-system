@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/env.dart';
+import '../../journal/presentation/journal_screen.dart';
 import '../../../app/theme.dart';
 import '../../../core/feedback/feedback.dart';
 import '../../../core/pwa/pwa.dart';
@@ -471,7 +472,15 @@ class _DailyQuestTileState extends ConsumerState<DailyQuestTile> {
         );
     switch (q.verification) {
       case 'focus':
-        return button('FOCUS', () => ref.read(homeTabProvider.notifier).show(1));
+        return button('FOCUS', () => ref.read(homeTabProvider.notifier).show(2));
+      case 'workout':
+        return button('GYM', () => ref.read(homeTabProvider.notifier).show(1));
+      case 'journal':
+        return button('WRITE', () => newJournalEntry(context, ref, kind: q.title.startsWith('Guided')
+                ? 'guided'
+                : q.title.startsWith('Decision')
+                    ? 'decision'
+                    : 'free'));
       case 'reading':
         return button('LOG', () => showReadingSheet(context, ref));
       case 'wakeup':

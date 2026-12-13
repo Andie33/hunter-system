@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  adhan: ^2.0.0+1
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
