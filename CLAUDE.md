@@ -17,7 +17,7 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 |---|---|
 | Frontend | Flutter 3.50.1 (web target, PWA), Riverpod 3 (plain providers, no codegen), go_router, supabase_flutter. Note: Material is imported from `package:material_ui/material_ui.dart` in this Flutter version |
 | Backend | Supabase free tier: Auth, Postgres + RLS, Postgres functions (RPC), pg_cron, Realtime (sparingly), Edge Functions (web push) |
-| Supabase project | ref `tpdruaepnvuqlmofgbhj`, Mumbai (ap-south-1). URL + publishable key live in `app/lib/app/env.dart` (public values) |
+| Supabase project | ref `tpdruaepnvuqlmofgbhj`, region ap-northeast-1 (Tokyo). URL + publishable key live in `app/lib/app/env.dart` (public values) |
 | Hosting | GitHub Pages at https://andie33.github.io/hunter-system/ (repo is public), deployed by `.github/workflows/deploy.yml` on push to `main`. Cloudflare Pages deferred to public beta |
 | Auth | Google sign-in only for now (email OTP + Brevo SMTP deferred to public beta) |
 | Prayer times | `adhan` Dart package, client-side. Defaults: Karachi method, Hanafi Asr |
@@ -66,6 +66,8 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 - PWA: our own `app/web/sw.js`; `app/web/flutter_bootstrap.js` deliberately omits Flutter's
   deprecated service worker (it would unregister ours). Routing uses hash URLs (`/#/install`),
   which GitHub Pages needs.
+- Free Supabase projects pause after ~7 idle days (sign-in then fails). `.github/workflows/keepalive.yml`
+  pings it every 2 days. If it's paused anyway: `curl -X POST https://api.supabase.com/v1/projects/tpdruaepnvuqlmofgbhj/restore`.
 
 ## Conventions
 
