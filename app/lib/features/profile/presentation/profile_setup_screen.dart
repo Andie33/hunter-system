@@ -59,7 +59,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             area: _area!,
           );
       await ref.read(appGateProvider).refresh();
-      if (mounted) context.go('/');
+      if (mounted && ref.read(appGateProvider).status == GateStatus.ready) context.go('/');
     } on UsernameTakenException {
       setState(() => _error = 'That username is taken. Try another.');
     } catch (_) {

@@ -13,6 +13,16 @@ class HsColors {
   static const danger = Color(0xFFFF5C7A);
 }
 
+/// Colour for each rank letter.
+Color rankColor(String rank) => switch (rank) {
+      'D' => const Color(0xFF5BD68A),
+      'C' => HsColors.cyan,
+      'B' => HsColors.violet,
+      'A' => HsColors.gold,
+      'S' => const Color(0xFFFF6B4A),
+      _ => const Color(0xFF9AA3B5),
+    };
+
 ThemeData buildTheme() {
   const scheme = ColorScheme.dark(
     primary: HsColors.cyan,

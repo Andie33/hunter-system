@@ -10,6 +10,7 @@ class Profile {
     required this.hunterLevel,
     required this.overallRank,
     required this.signupNumber,
+    this.awakened = false,
   });
 
   final String id;
@@ -22,6 +23,7 @@ class Profile {
   final int hunterLevel;
   final String overallRank;
   final int signupNumber;
+  final bool awakened;
 
   /// Profile setup is done once these are filled in.
   bool get isComplete =>
@@ -38,6 +40,7 @@ class Profile {
         hunterLevel: j['hunter_level'] as int,
         overallRank: j['overall_rank'] as String,
         signupNumber: j['signup_number'] as int,
+        awakened: j['awakened_at'] != null,
       );
 }
 

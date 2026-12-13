@@ -69,6 +69,24 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 - Free Supabase projects pause after ~7 idle days (sign-in then fails). `.github/workflows/keepalive.yml`
   pings it every 2 days. If it's paused anyway: `curl -X POST https://api.supabase.com/v1/projects/tpdruaepnvuqlmofgbhj/restore`.
 
+- Dev previews: build with `--dart-define=HS_DEV=true -o build/dev` and open `/#/dev` for screens with
+  fake data (no sign-in needed; semantics enabled so Playwright can click by role/text). The
+  deployed build never sets `HS_DEV`, so these screens are compiled out.
+
+## Game engine (M2)
+
+- XP curve: level L→L+1 costs `100·L` per stat; Hunter Level uses base `100 × number of public stats`
+  on total public XP (≈ average stat level). Ranks by level: E 1, D 5, C 15, B 30, A 50, S 75
+  (`rank_thresholds`).
+- `private.award_xp()` is the only XP writer: daily cap (`app_settings.daily_xp_cap`, 1500), combo
+  (+10% per back-to-back action within 30 min, max +50%), crit (`crit_chance` 10%, x2). Returns
+  events (stat_level, stat_rank, hunter_level, overall_rank, class_change) for the client to celebrate.
+- Class = top two public stats by XP (`classes`, 36 pairs). Awakening (`complete_awakening`) scores
+  12 answers server-side; starting ranks max out at C.
+- Public RPCs: `complete_awakening`, `complete_tutorial`, `my_dashboard`. Tests:
+  `supabase/tests/m2_scoring.sql`.
+- Sounds are synthesised with Web Audio in `app/web/index.html` (`hsSfx`, `hsHaptic`): no audio files.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -86,8 +104,8 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 
 - [x] Plan approved, repo created (`Andie33/hunter-system`)
 - [x] M0. Accounts: Supabase project created (GitHub Pages replaces Cloudflare)
-- [ ] M1. Live app: skeleton, installable PWA, auto deploy, Google sign-in, profile + areas — *built; waiting for owner to enable Pages + Google provider and test on phone*
-- [ ] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding
+- [x] M1. Live app: skeleton, installable PWA, auto deploy, Google sign-in, profile + areas
+- [ ] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding — *built; waiting for owner's phone test*
 - [ ] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats
 - [ ] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
 - [ ] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card

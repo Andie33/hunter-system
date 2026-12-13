@@ -8,7 +8,7 @@ import '../core/supabase.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/profile/domain/profile.dart';
 
-enum GateStatus { loading, signedOut, needsProfile, ready, error }
+enum GateStatus { loading, signedOut, needsProfile, needsAwakening, ready, error }
 
 /// Tracks "who is signed in and is their profile set up", and tells the
 /// router when that changes.
@@ -42,7 +42,9 @@ class AppGate extends ChangeNotifier {
       final p = await _profiles.fetchMine();
       if (t != _token) return;
       profile = p;
-      _set(p != null && p.isComplete ? GateStatus.ready : GateStatus.needsProfile);
+      _set(p == null || !p.isComplete
+          ? GateStatus.needsProfile
+          : (p.awakened ? GateStatus.ready : GateStatus.needsAwakening));
     } catch (_) {
       if (t != _token) return;
       _set(GateStatus.error);

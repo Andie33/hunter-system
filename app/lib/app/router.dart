@@ -3,11 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/awakening/presentation/awakening_screen.dart';
+import '../features/dev/dev_preview.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/install_guide/presentation/install_guide_screen.dart';
 import '../features/profile/presentation/profile_setup_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import 'app_gate.dart';
+import 'env.dart';
 import 'theme.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -17,8 +20,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: gate,
     redirect: (context, state) {
       final loc = state.matchedLocation;
-      // The install guide is reachable in every state.
-      if (loc == '/install') return null;
+      // The install guide is reachable in every state; dev previews only in dev builds.
+      if (loc == '/install' || (Env.dev && loc.startsWith('/dev'))) return null;
       switch (gate.status) {
         case GateStatus.loading:
         case GateStatus.error:
@@ -27,8 +30,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           return loc == '/sign-in' ? null : '/sign-in';
         case GateStatus.needsProfile:
           return loc == '/setup' ? null : '/setup';
+        case GateStatus.needsAwakening:
+          return loc == '/awakening' ? null : '/awakening';
         case GateStatus.ready:
-          return (loc == '/loading' || loc == '/sign-in') ? '/' : null; // /setup stays reachable for editing
+          // /setup stays reachable for editing the profile.
+          return (loc == '/loading' || loc == '/sign-in' || loc == '/awakening') ? '/' : null;
       }
     },
     routes: [
@@ -38,6 +44,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/setup', builder: (_, _) => const ProfileSetupScreen()),
       GoRoute(path: '/install', builder: (_, _) => const InstallGuideScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/awakening', builder: (_, _) => const AwakeningScreen()),
+      if (Env.dev) ...devRoutes,
     ],
   );
 });
