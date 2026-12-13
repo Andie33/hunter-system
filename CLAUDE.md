@@ -150,6 +150,18 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
   the focus session) fails it for all; `finish_raid` needs every human to have pinged near the end.
 - App: Social > ARENA tab; `/raid` from the Focus tab. Tests: `supabase/tests/m7_competition.sql`.
 
+## Web push (M8)
+
+- `push_subscriptions` (own select/delete; insert via `save_push_subscription`). Trigger on `notifications` insert calls
+  the `send-push` Edge Function (`supabase/functions/send-push`, verify_jwt off) through pg_net with header
+  `x-hook-secret` (Vault secret `push_hook_secret` = function secret `PUSH_HOOK_SECRET`). Quiet hours 23:00-07:00 PKT.
+- Secrets live only in Supabase: `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`, `PUSH_HOOK_SECRET`.
+  The VAPID public key is also in `env.dart` (public). Redeploy the function with
+  `curl -X POST "https://api.supabase.com/v1/projects/<ref>/functions/deploy?slug=send-push" -F metadata=... -F file=@index.ts`.
+- Browser side: `hsPushState/hsPushSubscribe/hsPushUnsubscribe` in `web/index.html`, `push`/`notificationclick` in
+  `web/sw.js`, toggle in Settings. iPhone needs Add to Home Screen first. Cron `hunter-evening-reminder` 20:00 PKT.
+  Tests: `supabase/tests/m8_push.sql`.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -174,5 +186,5 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 - [x] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
 - [x] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
 - [x] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features
-- [ ] M8. (Optional) Web push notifications
+- [x] M8. (Optional) Web push notifications
 - [ ] Wrap-up: README, admin SQL scripts (incl. remove bots), light security review

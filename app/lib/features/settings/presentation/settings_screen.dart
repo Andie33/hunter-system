@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:convert';
+
+import '../../../app/env.dart';
+import '../../../core/push/push.dart';
+import '../../../core/supabase.dart';
 import '../../social/data/social_repository.dart';
 
 import '../../../app/theme.dart';
@@ -48,6 +53,7 @@ class SettingsScreen extends ConsumerWidget {
             const _GameSettings(),
             const _DeenToggle(),
             const _ComparisonToggle(),
+            const _PushToggle(),
             const Divider(color: HsColors.surfaceHigh),
             ListTile(
               leading: const Icon(Icons.badge_outlined),
@@ -268,6 +274,69 @@ class _ComparisonToggle extends ConsumerWidget {
         await ref.read(socialRepositoryProvider).setComparisonAlerts(v);
         ref.invalidate(comparisonAlertsProvider);
       },
+    );
+  }
+}
+
+final _pushStateProvider = FutureProvider<String>((ref) => pushState());
+
+class _PushToggle extends ConsumerStatefulWidget {
+  const _PushToggle();
+
+  @override
+  ConsumerState<_PushToggle> createState() => _PushToggleState();
+}
+
+class _PushToggleState extends ConsumerState<_PushToggle> {
+  bool _busy = false;
+
+  Future<void> _set(bool on) async {
+    setState(() => _busy = true);
+    final db = ref.read(supabaseProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (on) {
+        final res = await pushSubscribe(Env.vapidPublicKey);
+        if (res == 'denied' || res == 'failed') {
+          messenger.showSnackBar(SnackBar(
+              content: Text(res == 'denied'
+                  ? 'Notifications are blocked. Allow them in your browser or phone settings.'
+                  : 'Could not turn on notifications on this device.')));
+        } else {
+          final j = jsonDecode(res) as Map<String, dynamic>;
+          final keys = j['keys'] as Map<String, dynamic>;
+          await db.rpc('save_push_subscription',
+              params: {'p_endpoint': j['endpoint'], 'p_p256dh': keys['p256dh'], 'p_auth': keys['auth']});
+          messenger.showSnackBar(const SnackBar(content: Text('Notifications on. Quiet hours: 11 pm to 7 am.')));
+        }
+      } else {
+        final ep = await pushUnsubscribe();
+        if (ep.isNotEmpty) await db.from('push_subscriptions').delete().eq('endpoint', ep);
+      }
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('Something went wrong. Try again.')));
+    } finally {
+      ref.invalidate(_pushStateProvider);
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(_pushStateProvider).value;
+    if (state == null) return const SizedBox.shrink();
+    final subtitle = switch (state) {
+      'ios-install' => 'On iPhone: add the app to your Home Screen first, then turn this on there.',
+      'unsupported' => 'This browser does not support notifications.',
+      'denied' => 'Blocked. Allow notifications for this site in your browser settings.',
+      _ => 'Quests waiting, vows, duels, rival alerts. Quiet 11 pm to 7 am.',
+    };
+    return SwitchListTile(
+      secondary: const Icon(Icons.notifications_active_outlined),
+      title: const Text('Push notifications'),
+      subtitle: Text(subtitle),
+      value: state == 'on',
+      onChanged: _busy || state == 'unsupported' || state == 'ios-install' || state == 'denied' ? null : _set,
     );
   }
 }

@@ -94,6 +94,42 @@
           return 'downloaded';
         } catch (e) { return e && e.name === 'AbortError' ? 'shared' : 'failed'; }
       };
+      // Web push. State: unsupported | ios-install (iPhone, not added to Home Screen) | denied | on | off.
+      function b64u(s) {
+        var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(b, function (c) { return c.charCodeAt(0); });
+      }
+      window.hsPushState = async function () {
+        var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+        var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+          return ios && !standalone ? 'ios-install' : 'unsupported';
+        }
+        if (Notification.permission === 'denied') return 'denied';
+        try {
+          var reg = await navigator.serviceWorker.ready;
+          return (await reg.pushManager.getSubscription()) ? 'on' : 'off';
+        } catch (e) { return 'unsupported'; }
+      };
+      // Returns the subscription as JSON, or an error word (denied / failed).
+      window.hsPushSubscribe = async function (vapidKey) {
+        try {
+          if ((await Notification.requestPermission()) !== 'granted') return 'denied';
+          var reg = await navigator.serviceWorker.ready;
+          var sub = (await reg.pushManager.getSubscription()) ||
+            await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vapidKey) });
+          return JSON.stringify(sub.toJSON());
+        } catch (e) { return 'failed'; }
+      };
+      // Unsubscribes this device. Returns the endpoint it had ('' if none).
+      window.hsPushUnsubscribe = async function () {
+        try {
+          var reg = await navigator.serviceWorker.ready;
+          var sub = await reg.pushManager.getSubscription();
+          if (!sub) return '';
+          var ep = sub.endpoint; await sub.unsubscribe(); return ep;
+        } catch (e) { return ''; }
+      };
     })();
 
     // Remove the HTML splash once Flutter draws its first frame.
@@ -110,7 +146,7 @@
         });
       }
     });
-    // Our own service worker (offline app shell; push comes later).
+    // Our own service worker (offline app shell + push).
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });
     }

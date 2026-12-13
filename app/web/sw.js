@@ -4,7 +4,7 @@
 // - Everything else from our own site (content-hashed JS/assets, canvaskit, icons):
 //   cache first, refreshed in the background.
 // - Other sites (Supabase API, Google sign-in) are never cached.
-const CACHE = 'hunter-shell-v2';
+const CACHE = 'hunter-shell-v3';
 const ENTRY = ['', 'index.html', 'flutter_bootstrap.js', 'manifest.json', 'precache_manifest.json', 'version.json'];
 
 self.addEventListener('install', (e) => {
@@ -51,5 +51,26 @@ self.addEventListener('fetch', (e) => {
       return res;
     }).catch(() => hit);
     return hit || net;
+  }));
+});
+
+// Web push: show the System message; tapping it opens (or focuses) the app.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Hunter System', body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Hunter System', {
+    body: d.body || '',
+    icon: 'icons/Icon-192.png',
+    badge: 'icons/Icon-maskable-192.png',
+    tag: d.kind || 'system',
+    renotify: true,
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow(self.registration.scope);
   }));
 });
