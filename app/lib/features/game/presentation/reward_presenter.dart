@@ -73,6 +73,19 @@ Future<void> presentReward(BuildContext context, WidgetRef ref, AwardResult r, {
             to: e.to,
             caption: '$stat is now ${e.to}-Rank. Mubarak ho!',
             color: rankColor(e.to));
+      case 'title':
+        fx.play(Fx.rankup);
+        await showSystemDialog(context,
+            title: 'TITLE UNLOCKED',
+            accent: HsColors.gold,
+            body: Column(children: [
+              const Text('A new title has been granted.', style: TextStyle(color: HsColors.textDim)),
+              const SizedBox(height: 12),
+              Text('«${e.to}»', textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: HsColors.gold)),
+              const SizedBox(height: 8),
+              const Text('Equip it under You > Titles & chests.', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
+            ]));
       case 'muscle_rank':
         fx.play(Fx.rankup);
         await showLevelUp(context,

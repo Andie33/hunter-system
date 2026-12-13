@@ -112,6 +112,18 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 - Quest verifications now include `workout` and `journal`. Tests: `supabase/tests/m4_gym_journal_deen.sql`.
 - App tabs: Today / Gym / Focus / You (hub: journal, quit streaks, Deen, settings).
 
+## Rewards (M5)
+
+- `private.award_xp` now multiplies by the equipped title's `xp_mult` and ends with `private.after_award(...)`
+  (a hook: M5 grants titles via `private.check_titles`; M6 adds feed events). Replace the hook, not award_xp.
+- Tasks: overdue/postponed 3x → boss (100 HP, +15/day, max 300); steps hit for max/(steps+1) (crit x2, server RNG)
+  but can't kill; `complete_task` is the final blow (DIS 100 + max/2, epic chest). `private.tick_tasks` runs on read.
+- Dungeons: one self-reported floor per PKT day, a missed day fails the run (`tick_dungeons`), last floor = boss
+  (reward XP + title + rare chest). Chests: day cleared (common, granted lazily in `my_rewards`), boss (epic),
+  dungeon (rare); `open_chest` rolls a cosmetic server-side. `save_avatar` validates ownership + rank locks.
+- Seeds: `supabase/seed/rewards_reference.sql`. Tests: `supabase/tests/m5_rewards.sql`. Recap image shared via
+  `hsSharePng` in `web/index.html` (Web Share API, else download).
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -133,7 +145,7 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 - [x] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding
 - [x] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats (built; owner said to continue through all milestones)
 - [x] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
-- [ ] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
+- [x] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
 - [ ] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
 - [ ] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features
 - [ ] M8. (Optional) Web push notifications

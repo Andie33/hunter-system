@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/supabase.dart';
 import '../domain/models.dart';
 import '../domain/today.dart';
+import '../../rewards/data/rewards_repository.dart';
 
 class GameRepository {
   GameRepository(this._db);
@@ -94,4 +95,5 @@ final todayProvider = FutureProvider<Today>((ref) => ref.watch(gameRepositoryPro
 void refreshGame(WidgetRef ref) {
   ref.invalidate(dashboardProvider);
   ref.invalidate(todayProvider);
+  ref.invalidate(rewardsProvider); // a cleared day may have earned a chest
 }

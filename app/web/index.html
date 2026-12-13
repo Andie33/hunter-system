@@ -79,6 +79,21 @@
       var V = { tap: 8, quest: [20, 40, 30], crit: [10, 30, 10, 30, 60], levelup: [40, 60, 40, 60, 120],
                 rankup: [80, 60, 80, 60, 200], reveal: [30, 80, 30, 80, 300] };
       window.hsHaptic = function (name) { try { navigator.vibrate && V[name] && navigator.vibrate(V[name]); } catch (e) {} };
+      // Share a PNG (recap card): native share sheet when supported, else download.
+      window.hsSharePng = async function (bytes, filename, text) {
+        try {
+          var file = new File([bytes], filename, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], text: text });
+            return 'shared';
+          }
+          var url = URL.createObjectURL(file);
+          var a = document.createElement('a');
+          a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          return 'downloaded';
+        } catch (e) { return e && e.name === 'AbortError' ? 'shared' : 'failed'; }
+      };
     })();
 
     // Remove the HTML splash once Flutter draws its first frame.

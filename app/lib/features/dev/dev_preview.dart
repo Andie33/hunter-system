@@ -9,6 +9,12 @@ import '../../core/widgets/system_dialog.dart';
 import '../awakening/presentation/awakening_screen.dart';
 import '../deen/data/deen_repository.dart';
 import '../deen/presentation/deen_screen.dart';
+import '../dungeons/data/dungeons_repository.dart';
+import '../dungeons/presentation/dungeons_screen.dart';
+import '../rewards/data/rewards_repository.dart';
+import '../rewards/presentation/rewards_screens.dart';
+import '../tasks/data/tasks_repository.dart';
+import '../tasks/presentation/tasks_screen.dart';
 import '../game/data/game_repository.dart';
 import '../journal/presentation/journal_screen.dart';
 import '../gym/data/gym_repository.dart';
@@ -26,6 +32,9 @@ void _installFakes() {
   devGymRepository ??= _FakeGymRepository();
   devJournalRepository ??= _FakeJournalRepository();
   devDeenRepository ??= _FakeDeenRepository();
+  devRewardsRepository ??= _FakeRewardsRepository();
+  devTasksRepository ??= _FakeTasksRepository();
+  devDungeonsRepository ??= _FakeDungeonsRepository();
 }
 
 final devRoutes = [
@@ -37,6 +46,17 @@ final devRoutes = [
     _installFakes();
     return const DeenScreen();
   }),
+  for (final (path, screen) in [
+    ('/dev/rewards', const TitlesChestsScreen()),
+    ('/dev/avatar', const AvatarScreen()),
+    ('/dev/recap', const RecapScreen()),
+    ('/dev/tasks', const TasksScreen()),
+    ('/dev/dungeons', const DungeonsScreen()),
+  ] as List<(String, Widget)>)
+    GoRoute(path: path, builder: (_, _) {
+      _installFakes();
+      return screen;
+    }),
   GoRoute(path: '/dev', builder: (_, _) => const _DevMenu()),
   GoRoute(
     path: '/dev/awakening',
@@ -358,6 +378,111 @@ class _FakeDeenRepository implements DeenRepository {
         fasts: const {}, deeds: const [],
       );
 
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+AwardResult _xp(String stat, int xp, String title, [List<Map<String, dynamic>> events = const []]) => AwardResult.fromJson({
+      'stat': stat, 'base': xp, 'awarded': xp, 'crit': false, 'combo': 1, 'capped': false, 'daily_xp': 500,
+      'daily_cap': 1500, 'events': events, 'quest_title': title,
+    });
+
+class _FakeRewardsRepository implements RewardsRepository {
+  final _chests = [const ChestInfo(id: 1, rarity: 'common', source: 'day'), const ChestInfo(id: 2, rarity: 'epic', source: 'boss')];
+  var _avatar = <String, String>{'skin': 'skin_2', 'hair': 'hair_short', 'beard': 'beard_short', 'outfit': 'out_kurta',
+      'outfit_color': 'oc_white', 'headwear': 'hw_topi', 'frame': 'frame_founder', 'background': 'bg_hills'};
+  String? _equipped = 'founding_hunter';
+
+  @override
+  Future<Rewards> rewards() async => Rewards(
+        chests: _chests,
+        titles: [
+          TitleInfo(code: 'founding_hunter', name: 'Founding Hunter', description: 'Here from the very start.', mult: 1.02,
+              earned: true, equipped: _equipped == 'founding_hunter'),
+          TitleInfo(code: 'delay_slayer', name: 'Delay Slayer', description: 'Defeat your first procrastination boss.',
+              mult: 1.03, stat: 'DIS', earned: true, equipped: _equipped == 'delay_slayer'),
+          const TitleInfo(code: 'iron_will', name: 'Iron Will', description: 'Reach a 30-day streak.', mult: 1.05, stat: 'DIS',
+              earned: false, equipped: false),
+        ],
+        cosmetics: const [
+          Cosmetic(code: 'out_tshirt', slot: 'outfit', name: 'T-shirt', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'out_kurta', slot: 'outfit', name: 'Kurta', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'out_shalwar', slot: 'outfit', name: 'Shalwar kameez', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'out_abaya', slot: 'outfit', name: 'Abaya', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'out_hoodie', slot: 'outfit', name: 'Hoodie', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'out_coat', slot: 'outfit', name: 'Hunter coat', rarity: 'rare', minRank: 'C', owned: true),
+          Cosmetic(code: 'out_armor', slot: 'outfit', name: 'Shadow armour', rarity: 'epic', minRank: 'B', owned: false),
+          Cosmetic(code: 'hw_none', slot: 'headwear', name: 'None', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'hw_topi', slot: 'headwear', name: 'Topi', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'hw_hijab', slot: 'headwear', name: 'Hijab', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'hw_cap', slot: 'headwear', name: 'Cap', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'oc_white', slot: 'outfit_color', name: 'White', rarity: 'basic', minRank: 'E', owned: true),
+          Cosmetic(code: 'oc_teal', slot: 'outfit_color', name: 'Teal', rarity: 'common', minRank: 'E', owned: true),
+          Cosmetic(code: 'oc_violet', slot: 'outfit_color', name: 'Violet', rarity: 'epic', minRank: 'D', owned: false),
+        ],
+        avatar: _avatar,
+        rank: 'D',
+      );
+
+  @override
+  Future<ChestReward> openChest(int id) async {
+    _chests.removeWhere((c) => c.id == id);
+    return const ChestReward(cosmetic: 'Frost aura', rarity: 'rare', slot: 'aura');
+  }
+
+  @override
+  Future<void> equipTitle(String? code) async => _equipped = code;
+  @override
+  Future<void> saveAvatar(Map<String, String> config) async => _avatar = config;
+  @override
+  Future<Map<String, dynamic>> recap() async => {
+        'day': '2026-12-13', 'xp': 640, 'by_stat': {'STR': 210, 'INT': 250, 'DIS': 180},
+        'quests': ['Make your bed', 'Focus for 25 minutes', 'Read 10 pages'], 'bosses': ['Clean the garage'],
+        'tasks_done': 2, 'focus_min': 50, 'pages': 12, 'workouts': 1, 'prs': 1, 'floors': 1, 'streak': 7,
+        'profile': {'name': 'Ali Khan', 'username': 'ali_k', 'level': 8, 'rank': 'D', 'class': 'Forgemaster', 'title': 'Founding Hunter'},
+      };
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _FakeTasksRepository implements TasksRepository {
+  @override
+  Future<List<TaskItem>> tasks() async => const [
+        TaskItem(id: 1, title: 'Submit the scholarship form', dueDay: '2026-12-13', postpones: 5, isBoss: true, hp: 85,
+            maxHp: 130, bossDays: 2, subtasks: [
+              Subtask(id: 1, title: 'Find the transcript', done: true),
+              Subtask(id: 2, title: 'Write the essay intro', done: false),
+            ]),
+        TaskItem(id: 2, title: 'Call the bank', dueDay: '2026-12-13', postpones: 2, isBoss: false, hp: 0, maxHp: 0, bossDays: 0, subtasks: []),
+        TaskItem(id: 3, title: 'Buy groceries', dueDay: '2026-12-14', postpones: 0, isBoss: false, hp: 0, maxHp: 0, bossDays: 0, subtasks: []),
+      ];
+
+  @override
+  Future<HitResult> completeStep(int id) async => HitResult(damage: 43, crit: false, award: _xp('DIS', 10, 'step'));
+  @override
+  Future<(AwardResult?, bool)> complete(int id) async => (_xp('DIS', 165, 'Boss defeated'), id == 1);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _FakeDungeonsRepository implements DungeonsRepository {
+  @override
+  Future<Dungeons> dungeons() async => Dungeons(list: [
+        Dungeon.fromJson(const {'code': 'phone_free', 'name': 'Phone-free Evenings', 'description': '5 evenings with no phone after 10 pm.',
+            'stat': 'DIS', 'floors': 5, 'daily_task': 'Phone away from 10 pm until morning.', 'boss_task': 'Final night: phone outside the bedroom.',
+            'floor_xp': 45, 'reward_xp': 250, 'title': 'Unplugged', 'min_rank': 'E', 'locked': false, 'cleared_before': false,
+            'run': {'id': 1, 'floor': 2, 'started_day': '2026-12-11', 'cleared_today': false}}),
+        Dungeon.fromJson(const {'code': 'no_sugar', 'name': 'No-Sugar Hollow', 'description': '7 days without added sugar or sweets.',
+            'stat': 'VIT', 'floors': 7, 'daily_task': 'No sweets today.', 'boss_task': 'Cook one healthy meal.', 'floor_xp': 40,
+            'reward_xp': 300, 'title': 'Sweet Tooth Slayer', 'min_rank': 'E', 'locked': false, 'cleared_before': true, 'run': null}),
+        Dungeon.fromJson(const {'code': 'coding_30', 'name': 'Coding Spire', 'description': '30 days of building something.',
+            'stat': 'CRF', 'floors': 30, 'daily_task': 'Build for 30 minutes.', 'boss_task': 'Ship it.', 'floor_xp': 35,
+            'reward_xp': 1000, 'title': 'Code Monk', 'min_rank': 'C', 'locked': true, 'cleared_before': false, 'run': null}),
+      ]);
+
+  @override
+  Future<(AwardResult, bool)> clearFloor(int run) async => (_xp('DIS', 45, 'Phone-free Evenings · Floor 3'), false);
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }

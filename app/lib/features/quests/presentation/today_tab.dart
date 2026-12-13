@@ -3,7 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/env.dart';
+import '../../dungeons/data/dungeons_repository.dart';
+import '../../dungeons/presentation/dungeons_screen.dart';
 import '../../journal/presentation/journal_screen.dart';
+import '../../rewards/data/rewards_repository.dart';
+import '../../rewards/presentation/rewards_screens.dart';
+import '../../tasks/data/tasks_repository.dart';
+import '../../tasks/presentation/tasks_screen.dart';
 import '../../../app/theme.dart';
 import '../../../core/feedback/feedback.dart';
 import '../../../core/pwa/pwa.dart';
@@ -68,16 +74,10 @@ class TodayTab extends ConsumerWidget {
           if (t.quests.isEmpty)
             const SystemPanel(child: Text('No quests today. Aaram karein, Hunter.', textAlign: TextAlign.center))
           else ...[
-            if (t.cleared)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 10),
-                child: SystemPanel(
-                  title: 'DAY CLEARED',
-                  child: Text('Streak secured. Shabash! Extra quests still give XP.', textAlign: TextAlign.center),
-                ),
-              ),
+            if (t.cleared) const _DayClearedPanel(),
             for (final q in t.quests) DailyQuestTile(quest: q, today: t),
           ],
+          const _ExtrasSection(),
           if (d.tutorial.any((q) => !q.done)) ...[
             const SizedBox(height: 20),
             const _SectionTitle('STARTER QUESTS'),
@@ -624,5 +624,107 @@ class _StatTile extends StatelessWidget {
         XpBar(value: stat.progress, color: c, height: 4),
       ]),
     );
+  }
+}
+
+class _DayClearedPanel extends ConsumerWidget {
+  const _DayClearedPanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final chest = ref.watch(rewardsProvider).value?.chests.where((c) => c.source == 'day').firstOrNull;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SystemPanel(
+        title: 'DAY CLEARED',
+        child: Column(children: [
+          const Text('Streak secured. Shabash! Extra quests still give XP.', textAlign: TextAlign.center),
+          const SizedBox(height: 10),
+          Row(children: [
+            if (chest != null) ...[
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => openChest(context, ref, chest),
+                  icon: const Icon(Icons.inventory_2, size: 18),
+                  label: const Text('OPEN CHEST'),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/recap'),
+                icon: const Icon(Icons.ios_share, size: 18),
+                label: const Text('DAY RECAP'),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Bosses and active dungeon floors, so they sit next to today's quests.
+class _ExtrasSection extends ConsumerWidget {
+  const _ExtrasSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bosses = ref.watch(tasksProvider).value?.where((t) => t.isBoss).toList() ?? const [];
+    final openTasks = ref.watch(tasksProvider).value?.where((t) => !t.isBoss).length ?? 0;
+    final runs = ref.watch(dungeonsProvider).value?.list.where((d) => d.active).toList() ?? const [];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (bosses.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        const _SectionTitle('BOSSES', trailingColor: HsColors.danger),
+        for (final b in bosses)
+          GestureDetector(onTap: () => context.push('/tasks'), child: BossCard(task: b, compact: true)),
+      ],
+      if (runs.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        const _SectionTitle('DUNGEON FLOORS'),
+        for (final d in runs)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: HsColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: HsColors.gold.withValues(alpha: 0.5)),
+            ),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${d.name} · floor ${d.floor + 1}/${d.floors}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(d.bossNext ? d.bossTask : d.dailyTask, style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              d.clearedToday
+                  ? const Icon(Icons.check_circle, color: HsColors.gold)
+                  : FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 40)), onPressed: () => clearFloor(context, ref, d), child: const Text('DONE', style: TextStyle(fontSize: 12))),
+            ]),
+          ),
+      ],
+      const SizedBox(height: 16),
+      Row(children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () => context.push('/tasks'),
+            icon: const Icon(Icons.checklist, size: 18),
+            label: Text(openTasks > 0 ? 'Tasks ($openTasks)' : 'Tasks'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () => context.push('/dungeons'),
+            icon: const Icon(Icons.castle_outlined, size: 18),
+            label: const Text('Dungeons'),
+          ),
+        ),
+      ]),
+    ]);
   }
 }

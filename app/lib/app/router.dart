@@ -6,6 +6,9 @@ import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/awakening/presentation/awakening_screen.dart';
 import '../features/dev/dev_preview.dart';
 import '../features/deen/presentation/deen_screen.dart';
+import '../features/dungeons/presentation/dungeons_screen.dart';
+import '../features/rewards/presentation/rewards_screens.dart';
+import '../features/tasks/presentation/tasks_screen.dart';
 import '../features/habits/presentation/habits_tab.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/journal/presentation/journal_screen.dart';
@@ -50,6 +53,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/awakening', builder: (_, _) => const AwakeningScreen()),
       GoRoute(path: '/journal', builder: (_, _) => const JournalScreen()),
       GoRoute(path: '/deen', builder: (_, _) => const DeenScreen()),
+      GoRoute(path: '/tasks', builder: (_, _) => const TasksScreen()),
+      GoRoute(path: '/dungeons', builder: (_, _) => const DungeonsScreen()),
+      GoRoute(path: '/rewards', builder: (_, _) => const TitlesChestsScreen()),
+      GoRoute(path: '/avatar', builder: (_, _) => const AvatarScreen()),
+      GoRoute(path: '/recap', builder: (_, _) => const RecapScreen()),
       GoRoute(
         path: '/habits',
         builder: (_, _) => Scaffold(appBar: AppBar(title: const Text('QUIT STREAKS')), body: const HabitsTab()),
