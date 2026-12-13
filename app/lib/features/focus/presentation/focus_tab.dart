@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
@@ -93,6 +94,13 @@ class _FocusSetupState extends ConsumerState<_FocusSetup> {
             : Text('START $_minutes MINUTES'),
       ),
       const SizedBox(height: 20),
+      const SizedBox(height: 4),
+      OutlinedButton.icon(
+        icon: const Icon(Icons.groups),
+        label: const Text('CO-FOCUS RAID WITH FRIENDS'),
+        onPressed: () => context.push('/raid'),
+      ),
+      const SizedBox(height: 16),
       Text('Focus today: ${widget.today.focusMinutesToday} min  ·  2 XP per minute (Intelligence)',
           textAlign: TextAlign.center, style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
       if (openFocusQuests.isNotEmpty) ...[
@@ -216,7 +224,9 @@ class _FocusRunningState extends ConsumerState<_FocusRunning> {
         ),
       ),
       const SizedBox(height: 32),
-      if (done)
+      if (widget.session.label == 'Co-focus raid')
+        FilledButton(onPressed: () => context.push('/raid'), child: const Text('OPEN RAID'))
+      else if (done)
         FilledButton(
           onPressed: _claiming ? null : _claim,
           child: _claiming

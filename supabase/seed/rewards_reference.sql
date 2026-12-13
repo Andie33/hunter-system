@@ -1,5 +1,6 @@
 -- Titles, cosmetics and dungeons. Safe to re-run (upserts). Original names only.
 insert into public.titles (code, name, description, xp_mult, stat_code, rule, rule_value, rule_ref, sort_order) values
+('area_champion','Area Champion','Your area won a monthly area war.',1.02,null,'award',0,null,60),
 ('first_awakened','First Awakened','One of the first 1,000 Hunters.',1.02,null,'launch',1000,null,1),
 ('founding_hunter','Founding Hunter','Here from the very start. Comes with the founder frame.',1.02,null,'launch',1000,null,2),
 ('unbroken','Unbroken','Reach a 7-day streak.',1.02,'DIS','best_streak',7,null,10),

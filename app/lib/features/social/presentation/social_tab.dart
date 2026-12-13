@@ -5,24 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../home/presentation/home_screen.dart';
 import '../data/social_repository.dart';
+import '../../competition/presentation/arena_view.dart';
 import 'party_view.dart';
 import 'social_widgets.dart';
 
-/// Social hub: Feed, Friends (board, rival, duels), Party (streak + vows).
+/// Social hub: Feed, Friends (board, rival, duels), Party (streak + vows), Arena (league, ladders, area war).
 class SocialTab extends StatelessWidget {
   const SocialTab({super.key});
 
   @override
   Widget build(BuildContext context) => const DefaultTabController(
-        length: 3,
+        length: 4,
         child: Column(children: [
           TabBar(
             indicatorColor: HsColors.cyan,
             labelColor: HsColors.cyan,
             unselectedLabelColor: HsColors.textDim,
-            tabs: [Tab(text: 'FEED'), Tab(text: 'FRIENDS'), Tab(text: 'PARTY')],
+            tabs: [Tab(text: 'FEED'), Tab(text: 'FRIENDS'), Tab(text: 'PARTY'), Tab(text: 'ARENA')],
+            labelPadding: EdgeInsets.zero,
           ),
-          Expanded(child: TabBarView(children: [_FeedView(), _FriendsView(), PartyView()])),
+          Expanded(child: TabBarView(children: [_FeedView(), _FriendsView(), PartyView(), ArenaView()])),
         ]),
       );
 }
@@ -61,6 +63,7 @@ const _reactionIcons = {
     'vow_kept' => (Icons.verified, HsColors.gold, 'kept their vow for ${p['days']} days: ${p['text']}'),
     'vow_broken' => (Icons.heart_broken, HsColors.textDim, 'broke a vow: ${p['text']}'),
     'duel_won' => (Icons.sports_kabaddi, HsColors.cyan, 'won a ${p['days']}-day duel'),
+    'league_up' => (Icons.emoji_events, HsColors.gold, 'was promoted to the ${p['tier']} league'),
     _ => (Icons.bolt, HsColors.cyan, e.kind),
   };
 }

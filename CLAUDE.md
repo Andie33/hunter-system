@@ -136,6 +136,20 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 - App: 5 tabs Today / Gym / Focus / Social / You; bell in the app bar; `/compare/:id`, `/notifications`.
   Tests: `supabase/tests/m6_social.sql`.
 
+## Competition (M7)
+
+- Leagues: `league_members` per week (tier 1-6 Bronze..Sovereign, groups of <= 50), seat assigned lazily by
+  `private.ensure_league`; `close_league_weeks` (lazy + cron Mon 00:10 PKT) sets places, top/bottom 20% up/down
+  (groups of 3+). 6-week `seasons`, one-tier soft reset. Ladder points weight XP by `stat_defs.ladder_weight`.
+- Ladders: `ladder_entries` snapshot (cron every 10 min, or on read when stale / reader missing); `prev_place` = place
+  at the start of the PKT day (rank arrows, "passed you"). Under-18s never appear on area/city ladders or area roles.
+- Area wars: monthly per city (`area_wars`, closed by `close_area_wars`, winners get `area_champion`). Area roles
+  (captain, last week's MVP, #1 per stat) are computed in `area_war()`. `my_comparison()` = you vs past you,
+  people-like-you percentile, social proof.
+- Raids: `raids` + `raid_members` (each member gets a real focus session). Leaving (tab hidden, Abandon, or giving up
+  the focus session) fails it for all; `finish_raid` needs every human to have pinged near the end.
+- App: Social > ARENA tab; `/raid` from the Focus tab. Tests: `supabase/tests/m7_competition.sql`.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -159,6 +173,6 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 - [x] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
 - [x] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
 - [x] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
-- [ ] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features
+- [x] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features
 - [ ] M8. (Optional) Web push notifications
 - [ ] Wrap-up: README, admin SQL scripts (incl. remove bots), light security review

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/competition/presentation/raid_screen.dart';
 import '../features/social/presentation/compare_screen.dart';
 import '../features/social/presentation/notifications_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,6 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/rewards', builder: (_, _) => const TitlesChestsScreen()),
       GoRoute(path: '/avatar', builder: (_, _) => const AvatarScreen()),
       GoRoute(path: '/recap', builder: (_, _) => const RecapScreen()),
+      GoRoute(path: '/raid', builder: (_, _) => const RaidScreen()),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/compare/:id', builder: (_, s) => CompareScreen(userId: s.pathParameters['id']!)),
       GoRoute(

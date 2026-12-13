@@ -24,6 +24,8 @@ import '../game/domain/models.dart';
 import '../game/domain/today.dart';
 import '../game/presentation/reward_presenter.dart';
 import '../home/presentation/home_screen.dart';
+import '../competition/data/competition_repository.dart';
+import '../competition/presentation/raid_screen.dart';
 import '../social/data/social_repository.dart';
 import '../social/presentation/compare_screen.dart';
 import '../social/presentation/notifications_screen.dart';
@@ -39,6 +41,7 @@ void _installFakes() {
   devTasksRepository ??= _FakeTasksRepository();
   devDungeonsRepository ??= _FakeDungeonsRepository();
   devSocialRepository ??= _FakeSocialRepository();
+  devCompetitionRepository ??= _FakeCompetitionRepository();
 }
 
 final devRoutes = [
@@ -57,6 +60,7 @@ final devRoutes = [
     ('/dev/tasks', const TasksScreen()),
     ('/dev/dungeons', const DungeonsScreen()),
     ('/dev/notifications', const NotificationsScreen()),
+    ('/dev/raid', const RaidScreen()),
     ('/dev/compare', const CompareScreen(userId: 'b4')),
   ] as List<(String, Widget)>)
     GoRoute(path: path, builder: (_, _) {
@@ -588,6 +592,70 @@ class _FakeSocialRepository implements SocialRepository {
 
   @override
   Future<String> sendRequest(String id) async => 'accepted';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _FakeCompetitionRepository implements CompetitionRepository {
+  @override
+  Future<League> league() async => League.fromJson({
+        'tier': 2, 'tier_name': 'Silver', 'season': 'Season 1', 'season_week': 1, 'season_weeks': 6,
+        'week_ends': DateTime.now().add(const Duration(days: 3)).toIso8601String().substring(0, 10), 'zone_size': 1,
+        'last_week': null,
+        'members': [
+          {..._bots[1], 'points': 2140, 'place': 1, 'zone': 'up', 'me': false},
+          {..._bots[3], 'points': 1320, 'place': 2, 'me': false},
+          {..._me, 'points': 1290, 'place': 3, 'me': true},
+          {..._bots[0], 'points': 980, 'place': 4, 'zone': 'down', 'me': false},
+        ],
+      });
+
+  @override
+  Future<Ladder> ladder(String scope, String period) async => Ladder.fromJson({
+        'scope_name': scope == 'area' ? 'H-12' : 'Islamabad', 'count': scope == 'area' ? 2 : 5, 'place': 2, 'points': 1290,
+        'arrow': -1, 'top_percent': scope == 'area' ? 100 : 40, 'next': {'name': 'Zara M.', 'gap': 31},
+        'passed_me': ['Zara M.'],
+        'rows': [
+          {..._bots[3], 'place': 1, 'points': 1320, 'arrow': 1, 'me': false},
+          {..._me, 'place': 2, 'points': 1290, 'arrow': -1, 'me': true},
+          if (scope == 'city') ...[
+            {..._bots[0], 'place': 3, 'points': 980, 'arrow': 0, 'me': false},
+            {..._bots[2], 'place': 4, 'points': 120, 'arrow': 0, 'me': false},
+          ],
+        ],
+      });
+
+  @override
+  Future<AreaWar?> war() async => AreaWar.fromJson({
+        'days_left': 18, 'my_area': 'H-12', 'my_points': 1290, 'last_winner': 'G-9',
+        'standings': [
+          {'area': 'G-9', 'points': 6100, 'members': 1, 'place': 1, 'mine': false},
+          {'area': 'H-12', 'points': 2610, 'members': 2, 'place': 2, 'mine': true},
+          {'area': 'F-10', 'points': 2300, 'members': 1, 'place': 3, 'mine': false},
+          {'area': 'I-8', 'points': 400, 'members': 1, 'place': 4, 'mine': false},
+        ],
+        'mvp': _bots[3], 'captain': _me,
+        'stat_kings': [
+          {'stat': 'STR', 'name': 'Ali Khan', 'me': true, 'is_bot': false},
+          {'stat': 'INT', 'name': 'Zara M.', 'me': false, 'is_bot': true},
+          {'stat': 'DIS', 'name': 'Zara M.', 'me': false, 'is_bot': true},
+        ],
+      });
+
+  @override
+  Future<Map<String, dynamic>> comparison() async => {
+        'week': 1290, 'last_week_same_point': 1100, 'month': 5200, 'prev_month': 4100, 'peers': 3, 'peer_percent_beaten': 67,
+        'peer_label': 'D-Rank, 25-34, H-12', 'area_name': 'H-12', 'area_trained_today': 2, 'city_focused_today': 3, 'city_cleared_today': 2,
+      };
+
+  @override
+  Future<Raid?> raid() async => Raid.fromJson({
+        'id': 1, 'minutes': 25, 'status': 'active', 'host': true, 'invites': false,
+        'server_now': DateTime.now().toUtc().toIso8601String(),
+        'ends_at': DateTime.now().toUtc().add(const Duration(minutes: 17, seconds: 42)).toIso8601String(),
+        'members': [{..._me, 'joined': true}, {..._bots[1], 'joined': true}, {..._bots[3], 'joined': true}],
+      });
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
