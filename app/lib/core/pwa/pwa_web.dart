@@ -24,3 +24,6 @@ DevicePlatform pwaPlatform() {
   if (ua.contains('android')) return DevicePlatform.android;
   return DevicePlatform.other;
 }
+
+/// Full reload from the start page (used after "Start over" so no stale data stays in memory).
+void pwaRestart() => web.window.location.replace(web.document.baseURI);

@@ -162,6 +162,14 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
   `web/sw.js`, toggle in Settings. iPhone needs Add to Home Screen first. Cron `hunter-evening-reminder` 20:00 PKT.
   Tests: `supabase/tests/m8_push.sql`.
 
+## Start over (reset)
+
+- `reset_my_progress('RESET')` (Settings > Start over) runs `private.wipe_player`: deletes the caller's rows in every
+  table with an ON DELETE CASCADE FK to `profiles` (except `user_settings`, `push_subscriptions`, `bot_profiles`) and
+  sets the profile back to not awakened (username/area/signup number kept). `xp_logs_guard` allows deletes only for
+  the user named in the transaction-local setting `hunter.reset_user`. If no other real player is awakened, the bots
+  are deleted and recreated (`private.reset_bots` -> `private.create_bots`). Tests: `supabase/tests/m9_reset.sql`.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.

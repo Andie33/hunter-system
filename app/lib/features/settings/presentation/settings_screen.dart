@@ -6,6 +6,7 @@ import 'dart:convert';
 
 import '../../../app/env.dart';
 import '../../../core/push/push.dart';
+import '../../../core/pwa/pwa.dart';
 import '../../../core/supabase.dart';
 import '../../social/data/social_repository.dart';
 
@@ -66,6 +67,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/install'),
             ),
             const Divider(color: HsColors.surfaceHigh),
+            const _StartOver(),
             ListTile(
               leading: const Icon(Icons.logout, color: HsColors.danger),
               title: const Text('Sign out', style: TextStyle(color: HsColors.danger)),
@@ -339,4 +341,62 @@ class _PushToggleState extends ConsumerState<_PushToggle> {
       onChanged: _busy || state == 'unsupported' || state == 'ios-install' || state == 'denied' ? null : _set,
     );
   }
+}
+
+/// Wipes all progress (server-side) and restarts the app at the Awakening.
+class _StartOver extends ConsumerWidget {
+  const _StartOver();
+
+  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
+    final text = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setState) => AlertDialog(
+          backgroundColor: HsColors.surface,
+          title: const Text('Start over from zero?'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text(
+              'This permanently deletes your XP, stats, ranks, streaks, quests, workouts, journal, Deen tracker, '
+              'tasks, dungeons, titles, chests, avatar, friends, party and league. You will redo the Awakening.\n\n'
+              'Kept: your Google sign-in, username, area and app settings. The bots start over too.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: text,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Type RESET to confirm'),
+              onChanged: (_) => setState(() {}),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('CANCEL')),
+            TextButton(
+              onPressed: text.text.trim() == 'RESET' ? () => Navigator.pop(c, true) : null,
+              child: const Text('START OVER', style: TextStyle(color: HsColors.danger)),
+            ),
+          ],
+        ),
+      ),
+    );
+    text.dispose();
+    if (ok != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(supabaseProvider).rpc('reset_my_progress', params: {'p_confirm': 'RESET'});
+      messenger.showSnackBar(const SnackBar(content: Text('Progress erased. A new Awakening begins...')));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      pwaRestart();
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('Could not reset. Nothing was deleted. Try again.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+        leading: const Icon(Icons.restart_alt, color: HsColors.danger),
+        title: const Text('Start over', style: TextStyle(color: HsColors.danger)),
+        subtitle: const Text('Erase all progress and redo the Awakening'),
+        onTap: () => _confirm(context, ref),
+      );
 }
