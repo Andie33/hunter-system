@@ -170,6 +170,8 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
   migration — add a new one). Seed data in `supabase/seed/`. Admin scripts in `admin/`.
 - System messages mix English and Roman Urdu ("Quest Complete! Shabash, +250 XP").
 - Mobile-first, light on bundle size and animation cost (budget Android phones).
+- Before shipping DB changes run every `supabase/tests/*.sql`, including `security_audit.sql` (checks grants,
+  RLS, search_path, anon access, bot sign-in).
 - Work one build step at a time; after each step, give phone test instructions and wait for
   the owner's confirmation. Explain setup steps simply (owner is vibe coding).
 
@@ -187,4 +189,4 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 - [x] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
 - [x] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features
 - [x] M8. (Optional) Web push notifications
-- [ ] Wrap-up: README, admin SQL scripts (incl. remove bots), light security review
+- [x] Wrap-up: README, admin SQL scripts (incl. remove bots), light security review
