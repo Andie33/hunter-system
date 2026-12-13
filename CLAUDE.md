@@ -146,7 +146,7 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 - Area wars: monthly per city (`area_wars`, closed by `close_area_wars`, winners get `area_champion`). Area roles
   (captain, last week's MVP, #1 per stat) are computed in `area_war()`. `my_comparison()` = you vs past you,
   people-like-you percentile, social proof.
-- Raids: `raids` + `raid_members` (each member gets a real focus session). Leaving (tab hidden, Abandon, or giving up
+- Raids: `raids` + `raid_members` (each member gets a real focus session; the raid screen keeps the screen awake via `hsKeepAwake`). Leaving (tab hidden, Abandon, or giving up
   the focus session) fails it for all; `finish_raid` needs every human to have pinged near the end.
 - App: Social > ARENA tab; `/raid` from the Focus tab. Tests: `supabase/tests/m7_competition.sql`.
 

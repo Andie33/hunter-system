@@ -121,6 +121,20 @@
           return JSON.stringify(sub.toJSON());
         } catch (e) { return 'failed'; }
       };
+      // Keep the screen on (co-focus raids: a sleeping screen would count as leaving).
+      var wakeLock = null, wantWake = false;
+      window.hsKeepAwake = async function (on) {
+        wantWake = on;
+        try {
+          if (on && 'wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', function () { wakeLock = null; });
+          } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+        } catch (e) {}
+      };
+      document.addEventListener('visibilitychange', function () {
+        if (wantWake && document.visibilityState === 'visible') window.hsKeepAwake(true);
+      });
       // Unsubscribes this device. Returns the endpoint it had ('' if none).
       window.hsPushUnsubscribe = async function () {
         try {

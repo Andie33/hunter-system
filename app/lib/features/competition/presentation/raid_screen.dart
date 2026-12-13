@@ -173,6 +173,7 @@ class _ActiveState extends ConsumerState<_Active> {
         _claim();
       }
     });
+    keepScreenOn(true);
     // Leaving the app = leaving the raid.
     _stopListening = listenPageHidden(() {
       if (_remaining > const Duration(seconds: 20)) _leave();
@@ -184,6 +185,7 @@ class _ActiveState extends ConsumerState<_Active> {
     _tick?.cancel();
     _ping?.cancel();
     _stopListening?.call();
+    keepScreenOn(false);
     super.dispose();
   }
 
@@ -252,7 +254,7 @@ class _ActiveState extends ConsumerState<_Active> {
         ),
       ),
       const SizedBox(height: 16),
-      const Text('Stay in the app. If anyone leaves, the party loses the loot.',
+      const Text('Stay in the app (the screen stays on). If anyone leaves, the party loses the loot.',
           textAlign: TextAlign.center, style: TextStyle(color: HsColors.danger)),
       const SizedBox(height: 12),
       _Members(widget.r),

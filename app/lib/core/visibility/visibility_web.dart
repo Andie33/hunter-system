@@ -10,3 +10,13 @@ void Function() listenPageHidden(void Function() onHidden) {
   web.document.addEventListener('visibilitychange', handler);
   return () => web.document.removeEventListener('visibilitychange', handler);
 }
+
+@JS('hsKeepAwake')
+external JSPromise<JSAny?> _keepAwake(JSBoolean on);
+
+/// Keeps the screen from sleeping (where the browser supports it).
+void keepScreenOn(bool on) {
+  try {
+    _keepAwake(on.toJS);
+  } catch (_) {}
+}
