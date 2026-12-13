@@ -7,8 +7,11 @@ import '../../focus/presentation/focus_tab.dart';
 import '../../gym/presentation/gym_tab.dart';
 import '../../hub/presentation/hub_tab.dart';
 import '../../quests/presentation/today_tab.dart';
+import '../../social/data/social_repository.dart';
+import '../../social/presentation/notifications_screen.dart';
+import '../../social/presentation/social_tab.dart';
 
-/// Which bottom tab is showing (0 Today, 1 Gym, 2 Focus, 3 You). Quest tiles switch tabs with this.
+/// Which bottom tab is showing (0 Today, 1 Gym, 2 Focus, 3 Social, 4 You). Quest tiles switch tabs with this.
 class HomeTab extends Notifier<int> {
   @override
   int build() => 0;
@@ -27,11 +30,15 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('HUNTER SYSTEM', style: TextStyle(letterSpacing: 4, fontSize: 16)),
         actions: [
+          NotificationsBell(onOpen: () async {
+            await context.push('/notifications');
+            ref.invalidate(notificationsProvider);
+          }),
           IconButton(icon: const Icon(Icons.settings_outlined), onPressed: () => context.push('/settings')),
         ],
       ),
       body: SafeArea(
-        child: IndexedStack(index: tab, children: const [TodayTab(), GymTab(), FocusTab(), HubTab()]),
+        child: IndexedStack(index: tab, children: const [TodayTab(), GymTab(), FocusTab(), SocialTab(), HubTab()]),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
@@ -42,6 +49,7 @@ class HomeScreen extends ConsumerWidget {
           NavigationDestination(icon: Icon(Icons.flag_outlined), selectedIcon: Icon(Icons.flag), label: 'Today'),
           NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: 'Gym'),
           NavigationDestination(icon: Icon(Icons.timer_outlined), selectedIcon: Icon(Icons.timer), label: 'Focus'),
+          NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: 'Social'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'You'),
         ],
       ),

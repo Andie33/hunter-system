@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../social/data/social_repository.dart';
+
 import '../../../app/theme.dart';
 import '../../../core/feedback/feedback.dart';
 import '../../deen/data/deen_repository.dart';
@@ -45,6 +47,7 @@ class SettingsScreen extends ConsumerWidget {
             const Divider(color: HsColors.surfaceHigh),
             const _GameSettings(),
             const _DeenToggle(),
+            const _ComparisonToggle(),
             const Divider(color: HsColors.surfaceHigh),
             ListTile(
               leading: const Icon(Icons.badge_outlined),
@@ -244,6 +247,26 @@ class _DeenToggle extends ConsumerWidget {
       onChanged: (v) async {
         await ref.read(deenRepositoryProvider).setEnabled(v);
         ref.invalidate(deenEnabledProvider);
+      },
+    );
+  }
+}
+
+class _ComparisonToggle extends ConsumerWidget {
+  const _ComparisonToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(comparisonAlertsProvider).value;
+    if (on == null) return const SizedBox.shrink();
+    return SwitchListTile(
+      secondary: const Icon(Icons.compare_arrows),
+      title: const Text('Comparison alerts'),
+      subtitle: const Text('"Your rival just passed you" and similar nudges.'),
+      value: on,
+      onChanged: (v) async {
+        await ref.read(socialRepositoryProvider).setComparisonAlerts(v);
+        ref.invalidate(comparisonAlertsProvider);
       },
     );
   }

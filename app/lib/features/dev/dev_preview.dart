@@ -24,6 +24,9 @@ import '../game/domain/models.dart';
 import '../game/domain/today.dart';
 import '../game/presentation/reward_presenter.dart';
 import '../home/presentation/home_screen.dart';
+import '../social/data/social_repository.dart';
+import '../social/presentation/compare_screen.dart';
+import '../social/presentation/notifications_screen.dart';
 
 /// Dev-only screens with fake data (built only with --dart-define=HS_DEV=true).
 /// They never call the database, so UI can be checked without signing in.
@@ -35,6 +38,7 @@ void _installFakes() {
   devRewardsRepository ??= _FakeRewardsRepository();
   devTasksRepository ??= _FakeTasksRepository();
   devDungeonsRepository ??= _FakeDungeonsRepository();
+  devSocialRepository ??= _FakeSocialRepository();
 }
 
 final devRoutes = [
@@ -52,6 +56,8 @@ final devRoutes = [
     ('/dev/recap', const RecapScreen()),
     ('/dev/tasks', const TasksScreen()),
     ('/dev/dungeons', const DungeonsScreen()),
+    ('/dev/notifications', const NotificationsScreen()),
+    ('/dev/compare', const CompareScreen(userId: 'b4')),
   ] as List<(String, Widget)>)
     GoRoute(path: path, builder: (_, _) {
       _installFakes();
@@ -483,6 +489,106 @@ class _FakeDungeonsRepository implements DungeonsRepository {
 
   @override
   Future<(AwardResult, bool)> clearFloor(int run) async => (_xp('DIS', 45, 'Phone-free Evenings · Floor 3'), false);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+Map<String, dynamic> _card(String id, String user, String name, int lv, String rank, {bool bot = true, int idle = 0, Map<String, String>? av}) => {
+      'id': id, 'username': user, 'name': name, 'is_bot': bot, 'level': lv, 'rank': rank, 'total_xp': lv * 900,
+      'class': 'Forgemaster', 'inactive_days': idle, 'area': 'H-12',
+      'avatar': av ?? {'skin': 'skin_3', 'hair': 'hair_short', 'outfit': 'out_tee', 'outfit_color': 'oc_navy'},
+    };
+
+final _me = _card('me', 'ali_k', 'Ali Khan', 8, 'D', bot: false);
+final _bots = [
+  _card('b1', 'iron_hamza', 'Hamza R.', 9, 'D'),
+  _card('b2', 'ayesha_reads', 'Ayesha K.', 11, 'D', av: {'skin': 'skin_2', 'hair': 'hair_long', 'headwear': 'hw_hijab', 'outfit_color': 'oc_teal'}),
+  _card('b3', 'bilal_onoff', 'Bilal', 4, 'E', idle: 4),
+  _card('b4', 'zara_rival', 'Zara M.', 8, 'D'),
+];
+
+class _FakeSocialRepository implements SocialRepository {
+  @override
+  Future<List<FeedEvent>> feed() async => [
+        for (final (i, (who, kind, payload, mins)) in [
+          (_bots[3], 'pr', {'exercise': 'Bench Press', 'e1rm': 72.5}, 12),
+          (_me, 'streak', {'days': 7}, 50),
+          (_bots[1], 'title', {'name': 'Bookworm'}, 180),
+          (_bots[0], 'overall_rank', {'from': 'E', 'to': 'D'}, 600),
+          (_bots[1], 'vow_kept', {'text': 'No phone in bed', 'days': 7}, 1500),
+          (_bots[2], 'vow_broken', {'text': 'Gym 5 days'}, 3000),
+        ].indexed)
+          FeedEvent.fromJson({
+            'id': i, 'kind': kind, 'payload': payload, 'mine': who == _me, 'player': who,
+            'at': DateTime.now().subtract(Duration(minutes: mins)).toIso8601String(),
+            'reactions': i == 0 ? {'fire': 2, 'strong': 1} : {}, 'my_reaction': i == 0 ? 'fire' : null,
+          }),
+      ];
+
+  @override
+  Future<FriendsBoard> board() async => FriendsBoard.fromJson({
+        'board': [
+          {..._bots[1], 'week_xp': 2140, 'streak': 23, 'quests_done': 3, 'quests_total': 3},
+          {..._bots[3], 'week_xp': 1320, 'streak': 6, 'quests_done': 2, 'quests_total': 3},
+          {..._me, 'me': true, 'week_xp': 1290, 'streak': 7, 'quests_done': 1, 'quests_total': 3},
+          {..._bots[0], 'week_xp': 980, 'streak': 12, 'quests_done': 0, 'quests_total': 3},
+          {..._bots[2], 'week_xp': 120, 'streak': 0, 'quests_done': 0, 'quests_total': 3},
+        ],
+        'requests': [_card('h1', 'saad_99', 'Saad', 3, 'E', bot: false)],
+      });
+
+  @override
+  Future<Rival?> rival() async => Rival(player: PlayerCard.fromJson(_bots[3]), myWeek: 1290, theirWeek: 1320);
+
+  @override
+  Future<List<Duel>> duels() async => [
+        Duel.fromJson({'id': 1, 'days': 3, 'status': 'active', 'incoming': false, 'opponent': _bots[0], 'my_xp': 640, 'their_xp': 510,
+            'won': false, 'draw': false, 'ends_at': DateTime.now().add(const Duration(hours: 30)).toIso8601String()}),
+      ];
+
+  @override
+  Future<Party?> party() async => Party.fromJson({
+        'name': 'Night Owls', 'streak': 4,
+        'members': [
+          {..._me, 'quests_done': 1, 'cleared_today': false},
+          {..._bots[1], 'quests_done': 3, 'cleared_today': true},
+          {..._bots[3], 'quests_done': 2, 'cleared_today': false},
+        ],
+        'vows': [
+          {'id': 1, 'text': 'No phone in bed', 'days': 7, 'status': 'active', 'mine': true, 'owner': 'Ali Khan', 'done': 3, 'checked_today': false},
+          {'id': 2, 'text': 'Read 10 pages daily', 'days': 14, 'status': 'active', 'mine': false, 'owner': 'Ayesha K.', 'done': 9, 'checked_today': true},
+          {'id': 3, 'text': 'Gym 5 days', 'days': 7, 'status': 'broken', 'mine': false, 'owner': 'Bilal', 'done': 2, 'checked_today': false},
+        ],
+      });
+
+  @override
+  Future<List<PlayerCard>> search(String q) async =>
+      [for (final b in _bots) PlayerCard.fromJson({...b, 'friend_status': b == _bots[2] ? null : 'friends'})];
+
+  @override
+  Future<Comparison> compare(String id) async => Comparison.fromJson({
+        'me': _me, 'them': _bots[3], 'week': {'me': 1290, 'them': 1320},
+        'stats': [
+          for (final s in const [['STR', 'Strength', 15, 9], ['INT', 'Intelligence', 5, 8], ['DIS', 'Discipline', 2, 6],
+                                 ['WIS', 'Wisdom', 1, 4], ['VIT', 'Vitality', 7, 7], ['CRF', 'Craft', 19, 3]])
+            {'code': s[0], 'name': s[1], 'me': s[2], 'them': s[3], 'me_rank': 'D', 'them_rank': 'D'},
+        ],
+      });
+
+  @override
+  Future<List<AppNotification>> notifications() async => [
+        AppNotification(id: 1, kind: 'rival', title: 'Zara M. just passed you', body: 'Only 30 XP between you this week.',
+            at: DateTime.now().subtract(const Duration(minutes: 20)), read: false),
+        AppNotification(id: 2, kind: 'friend', title: 'New friend request', body: 'Saad wants to be friends.',
+            at: DateTime.now().subtract(const Duration(hours: 3)), read: true),
+      ];
+
+  @override
+  Future<bool> comparisonAlerts() async => true;
+
+  @override
+  Future<String> sendRequest(String id) async => 'accepted';
+
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }

@@ -124,6 +124,18 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
 - Seeds: `supabase/seed/rewards_reference.sql`. Tests: `supabase/tests/m5_rewards.sql`. Recap image shared via
   `hsSharePng` in `web/index.html` (Web Share API, else download).
 
+## Social + bots (M6)
+
+- Bots: 4 `auth.users` rows (ids `b0700000-0000-4000-8000-00000000000{1..4}`, `@bots.invalid`, banned, no password) with
+  `profiles.is_bot` and `bot_profiles.personality` (gym / study / flaky / rival). pg_cron job `hunter-bots-hourly` runs
+  `private.simulate_bots()` at :07; each bot acts through the normal RPCs via `private.bot_as` (sets jwt claims).
+  The rival rubber-bands to 0.97-1.04x the top real player's XP. Bots auto-accept friend requests and duels.
+- Social tables are server-only (no grants); clients use RPCs (`my_feed`, `friends_board`, `my_rival`, `my_duels`,
+  `my_party`, `search_players`, ...). Other players appear only via `private.player_card` (area hidden for 13-17).
+  `notifications` is the one table with own-row SELECT. Feed rows come from triggers/`after_award`; never journal/Deen.
+- App: 5 tabs Today / Gym / Focus / Social / You; bell in the app bar; `/compare/:id`, `/notifications`.
+  Tests: `supabase/tests/m6_social.sql`.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -146,7 +158,7 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 - [x] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats (built; owner said to continue through all milestones)
 - [x] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
 - [x] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
-- [ ] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
+- [x] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board
 - [ ] M7. Competition: area/city ladders, league, area wars, co-focus raids with bots, comparison features
 - [ ] M8. (Optional) Web push notifications
 - [ ] Wrap-up: README, admin SQL scripts (incl. remove bots), light security review
