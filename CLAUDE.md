@@ -87,6 +87,19 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
   `supabase/tests/m2_scoring.sql`.
 - Sounds are synthesised with Web Audio in `app/web/index.html` (`hsSfx`, `hsHaptic`): no audio files.
 
+## Daily loop (M3)
+
+- Server builds each day lazily in `my_today()` (`private.ensure_day`): evaluates missed days since
+  `user_streaks.last_evaluated_day`, then generates today: 2-min starter, penalty (yesterday missed/partial)
+  or comeback (3+ zero days), 3 quests from the 3 focus stats, 1 side quest (0.7x XP). Quota 3 (busy: 1, rest: 0).
+- Streak +1 on a cleared day; shield earned every 7 days (max 3) and auto-used on a miss.
+  3 zero-activity days in a row → `rank_drops` row (warning UI; no real rank loss yet).
+- Verified quests (`focus`, `reading`, `wakeup`) complete only from server logs (`private.sync_verified_quests`);
+  `complete_quest` accepts only `self` quests. Focus can't be claimed before the planned time (server clock).
+- App: Today / Focus / Habits tabs (`features/{quests,focus,habits}`); wake time, focus stats, rest day and
+  busy mode in Settings. Dev preview `/#/dev/home` uses an in-memory fake (`devGameRepository`).
+  Tests: `supabase/tests/m3_daily_loop.sql`.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.
@@ -105,8 +118,8 @@ Milestones (details in `docs/PLAN.md`). Test on phone after each milestone.
 - [x] Plan approved, repo created (`Andie33/hunter-system`)
 - [x] M0. Accounts: Supabase project created (GitHub Pages replaces Cloudflare)
 - [x] M1. Live app: skeleton, installable PWA, auto deploy, Google sign-in, profile + areas
-- [ ] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding — *built; waiting for owner's phone test*
-- [ ] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats
+- [x] M2. Game engine: System UI kit, server scoring (XP, cap, combos, crits, ranks, classes), Awakening onboarding
+- [ ] M3. Daily loop: quests, 2-min starters, penalty/comeback, streaks/shields/rest/busy, focus timer, reading, wake-up, quit streaks, basic minor stats — *built; waiting for owner's phone test*
 - [ ] M4. Your stats: STR gym tracker, journal (WIS), Deen (private)
 - [ ] M5. Extras: procrastination boss, dungeons, titles, chests, simple avatar, end-of-day recap card
 - [ ] M6. Bots + social: 4 bots + hourly simulation, friends, party + vows, rival, duels, feed + reactions, friends board

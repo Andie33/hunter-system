@@ -126,7 +126,9 @@ class AwardResult {
     required this.dailyXp,
     required this.dailyCap,
     required this.events,
+    this.questTitle,
   });
+  final String? questTitle;
   final String stat;
   final int base, awarded, combo, dailyXp, dailyCap;
   final bool crit, capped;
@@ -142,7 +144,14 @@ class AwardResult {
         dailyXp: _i(j['daily_xp']),
         dailyCap: _i(j['daily_cap']),
         events: [for (final e in j['events'] as List) GameEvent.fromJson(e as Map<String, dynamic>)],
+        questTitle: j['quest_title'] as String?,
       );
+
+  /// For RPCs returning `{award, quests: [...]}`: every award, in order.
+  static List<AwardResult> listFrom(Map<String, dynamic> j) => [
+        if (j['award'] != null) AwardResult.fromJson(j['award'] as Map<String, dynamic>),
+        for (final q in (j['quests'] as List? ?? const [])) AwardResult.fromJson(q as Map<String, dynamic>),
+      ];
 }
 
 class AwakeningResult {

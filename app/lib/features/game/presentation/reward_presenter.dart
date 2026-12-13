@@ -14,6 +14,14 @@ final classNamesProvider = FutureProvider<Map<String, String>>(
 
 /// Plays the full celebration for an XP award: quest pop-up, then any
 /// level-ups, rank-ups and class changes, one after another.
+/// Presents several awards one after another (e.g. focus session + the quest it completed).
+Future<void> presentRewards(BuildContext context, WidgetRef ref, List<AwardResult> awards) async {
+  for (final a in awards) {
+    if (!context.mounted) return;
+    await presentReward(context, ref, a, questTitle: a.questTitle ?? 'Quest');
+  }
+}
+
 Future<void> presentReward(BuildContext context, WidgetRef ref, AwardResult r, {required String questTitle}) async {
   final fx = ref.read(feedbackProvider.notifier);
   fx.play(r.crit ? Fx.crit : Fx.quest);

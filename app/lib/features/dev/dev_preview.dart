@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../core/widgets/system_dialog.dart';
 import '../awakening/presentation/awakening_screen.dart';
+import '../game/data/game_repository.dart';
 import '../game/domain/models.dart';
+import '../game/domain/today.dart';
 import '../game/presentation/reward_presenter.dart';
 import '../home/presentation/home_screen.dart';
 
@@ -27,15 +29,10 @@ final devRoutes = [
   ),
   GoRoute(
     path: '/dev/home',
-    builder: (_, _) => Scaffold(
-      appBar: AppBar(title: const Text('HUNTER SYSTEM', style: TextStyle(letterSpacing: 4, fontSize: 16))),
-      body: SafeArea(
-        child: HomeBody(
-          dashboard: _fakeDashboard,
-          onCompleteTutorial: (code) async => _fakeAward(code),
-        ),
-      ),
-    ),
+    builder: (_, _) {
+      devGameRepository ??= _FakeGameRepository();
+      return const HomeScreen();
+    },
   ),
 ];
 
@@ -108,3 +105,123 @@ final _fakeDashboard = Dashboard.fromJson({
     {'code': 'desk', 'stat': 'DIS', 'xp': 100, 'title': 'Clear your desk or bed', 'subtitle': '2 minutes. Saaf jagah, saaf dimagh.', 'done': false},
   ],
 });
+
+/// In-memory stand-in for the server so the M3 screens can be clicked through.
+class _FakeGameRepository implements GameRepository {
+  final _quests = <Map<String, dynamic>>[
+    {'id': 1, 'kind': 'starter', 'stat': 'DIS', 'title': 'Make your bed', 'subtitle': '2-minute starter.', 'xp': 40, 'verification': 'self', 'target': 1, 'progress': 0, 'status': 'done'},
+    {'id': 2, 'kind': 'penalty', 'stat': 'DIS', 'title': 'Penalty: 20 squats', 'subtitle': 'Yesterday was missed. Clear this.', 'xp': 60, 'verification': 'self', 'target': 1, 'progress': 0, 'status': 'open'},
+    {'id': 3, 'kind': 'daily', 'stat': 'INT', 'title': 'Focus for 25 minutes', 'subtitle': 'Use the Focus tab.', 'xp': 120, 'verification': 'focus', 'target': 25, 'progress': 10, 'status': 'open'},
+    {'id': 4, 'kind': 'daily', 'stat': 'WIS', 'title': 'Read 10 pages', 'subtitle': 'Any book.', 'xp': 90, 'verification': 'reading', 'target': 10, 'progress': 3, 'status': 'open'},
+    {'id': 5, 'kind': 'daily', 'stat': 'DIS', 'title': 'Wake up on time', 'subtitle': 'Check in near your wake time.', 'xp': 60, 'verification': 'wakeup', 'target': 1, 'progress': 0, 'status': 'open'},
+    {'id': 6, 'kind': 'side', 'stat': 'STR', 'title': '30 pushups', 'subtitle': 'Split into sets.', 'xp': 70, 'verification': 'self', 'target': 1, 'progress': 0, 'status': 'open'},
+  ];
+  final _habits = <Map<String, dynamic>>[
+    {'id': 1, 'name': 'Doomscrolling', 'days': 4, 'best_days': 9, 'claimed_today': false},
+  ];
+  Map<String, dynamic>? _focus;
+  var _wake = '06:30';
+  var _stats = ['STR', 'INT', 'DIS'];
+  var _shown = false;
+
+  AwardResult _award(String stat, int xp, String title) => AwardResult.fromJson({
+        'stat': stat, 'base': xp, 'awarded': xp, 'crit': false, 'combo': 1, 'capped': false,
+        'daily_xp': 300, 'daily_cap': 1500, 'events': const [], 'quest_title': title,
+      });
+
+  @override
+  Future<Dashboard> dashboard() async => _fakeDashboard;
+
+  @override
+  Future<Today> today() async {
+    final news = _shown ? <Map<String, dynamic>>[] : [{'day': '2026-12-12', 'result': 'missed', 'done': 1, 'quota': 3}];
+    _shown = true;
+    return Today.fromJson({
+      'day': '2026-12-13', 'server_now': DateTime.now().toUtc().toIso8601String(), 'mode': 'normal',
+      'busy_until': null, 'rest_available': true, 'quota': 3, 'quests': _quests,
+      'streak': {'current': 6, 'best': 12, 'shields': 1, 'missed_in_row': 1},
+      'news': {'days': news, 'rank_drops': 0},
+      'focus': {'active': _focus, 'minutes_today': 10},
+      'reading_pages_today': 3,
+      'wake': {'time': _wake, 'checked': false, 'window_open': true, 'window_start': '05:30', 'window_end': '07:00'},
+      'habits': _habits, 'focus_stats': _stats, 'balance_unlocked': false,
+    });
+  }
+
+  @override
+  Future<AwardResult> completeQuest(int id) async {
+    final q = _quests.firstWhere((q) => q['id'] == id)..['status'] = 'done';
+    return _award(q['stat'] as String, q['xp'] as int, q['title'] as String);
+  }
+
+  @override
+  Future<FocusSession> startFocus(int minutes, String? label) async {
+    // Dev: the session "started" long enough ago to finish in 5 seconds.
+    final started = DateTime.now().toUtc().subtract(Duration(minutes: minutes) - const Duration(seconds: 5));
+    _focus = {'id': 9, 'planned_min': minutes, 'label': label, 'started_at': started.toIso8601String()};
+    return FocusSession.fromJson(_focus!);
+  }
+
+  @override
+  Future<List<AwardResult>> finishFocus(int id) async {
+    final m = _focus!['planned_min'] as int;
+    _focus = null;
+    final q = _quests.firstWhere((q) => q['id'] == 3)..['progress'] = 25;
+    q['status'] = 'done';
+    return [_award('INT', m * 2, 'Focus session'), _award('INT', 120, 'Focus for 25 minutes')];
+  }
+
+  @override
+  Future<void> abandonFocus(int id) async => _focus = null;
+
+  @override
+  Future<List<AwardResult>> logReading(int pages, String? book) async {
+    final q = _quests.firstWhere((q) => q['id'] == 4);
+    q['progress'] = (q['progress'] as int) + pages;
+    final out = [_award('WIS', pages * 3, 'Reading')];
+    if ((q['progress'] as int) >= 10 && q['status'] != 'done') {
+      q['status'] = 'done';
+      out.add(_award('WIS', 90, 'Read 10 pages'));
+    }
+    return out;
+  }
+
+  @override
+  Future<List<AwardResult>> checkInWake() async {
+    _quests.firstWhere((q) => q['id'] == 5)['status'] = 'done';
+    return [_award('DIS', 60, 'Wake up on time')];
+  }
+
+  @override
+  Future<void> addHabit(String name) async =>
+      _habits.add({'id': _habits.length + 1, 'name': name, 'days': 0, 'best_days': 0, 'claimed_today': false});
+
+  @override
+  Future<AwardResult> claimHabit(int id) async {
+    final h = _habits.firstWhere((h) => h['id'] == id);
+    h['claimed_today'] = true;
+    h['days'] = (h['days'] as int) + 1;
+    return _award('DIS', 20, h['name'] as String);
+  }
+
+  @override
+  Future<void> resetHabit(int id) async => _habits.firstWhere((h) => h['id'] == id)['days'] = 0;
+
+  @override
+  Future<void> archiveHabit(int id) async => _habits.removeWhere((h) => h['id'] == id);
+
+  @override
+  Future<void> setWakeTime(String hhmm) async => _wake = hhmm;
+
+  @override
+  Future<void> setFocusStats(List<String> stats) async => _stats = stats;
+
+  @override
+  Future<AwardResult> completeTutorial(String code) async => _fakeAward(code);
+
+  @override
+  Future<Map<String, String>> classNames() async => {'forgemaster': 'Forgemaster'};
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}

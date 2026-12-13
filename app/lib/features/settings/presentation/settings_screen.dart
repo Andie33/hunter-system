@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../../core/feedback/feedback.dart';
 import '../../game/data/game_repository.dart';
+import '../../game/domain/models.dart';
+import '../../game/domain/today.dart';
 import '../../auth/data/auth_repository.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -40,6 +42,8 @@ class SettingsScreen extends ConsumerWidget {
               onChanged: (v) => save(haptics: v),
             ),
             const Divider(color: HsColors.surfaceHigh),
+            const _GameSettings(),
+            const Divider(color: HsColors.surfaceHigh),
             ListTile(
               leading: const Icon(Icons.badge_outlined),
               title: const Text('Edit profile'),
@@ -59,6 +63,166 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Daily-loop controls: wake time, focus stats, rest day and busy mode.
+class _GameSettings extends ConsumerWidget {
+  const _GameSettings();
+
+  Future<void> _run(BuildContext context, WidgetRef ref, Future<void> Function() f, String ok) async {
+    try {
+      await f();
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok)));
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not save. Try again.')));
+      }
+    }
+    refreshGame(ref);
+  }
+
+  Future<void> _pickWake(BuildContext context, WidgetRef ref, Today t) async {
+    final parts = t.wakeTime.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
+    );
+    if (picked == null || !context.mounted) return;
+    final hhmm = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    await _run(context, ref, () => ref.read(gameRepositoryProvider).setWakeTime(hhmm), 'Wake-up time set to $hhmm');
+  }
+
+  Future<void> _pickStats(BuildContext context, WidgetRef ref, Today t) async {
+    final chosen = await showDialog<List<String>>(
+      context: context,
+      builder: (_) => _FocusStatsDialog(initial: t.focusStats),
+    );
+    if (chosen == null || !context.mounted) return;
+    await _run(context, ref, () => ref.read(gameRepositoryProvider).setFocusStats(chosen),
+        'Focus stats saved. New quests use them from tomorrow.');
+  }
+
+  Future<void> _rest(BuildContext context, WidgetRef ref) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: HsColors.surface,
+        title: const Text('Take a rest day?'),
+        content: const Text('Today has no quests and your streak is safe. You get one rest day per week.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('CANCEL')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('REST')),
+        ],
+      ),
+    );
+    if (yes == true && context.mounted) {
+      await _run(context, ref, () => ref.read(gameRepositoryProvider).takeRestDay(), 'Rest day. Aaram karo, kal milte hain.');
+    }
+  }
+
+  Future<void> _busy(BuildContext context, WidgetRef ref, bool active) async {
+    final days = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        backgroundColor: HsColors.surface,
+        title: const Text('Busy mode'),
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text('Exams, travel, sickness: one easy quest a day keeps your streak alive.',
+                style: TextStyle(color: HsColors.textDim)),
+          ),
+          for (final d in [1, 3, 7, 14])
+            SimpleDialogOption(onPressed: () => Navigator.pop(context, d), child: Text('$d day${d == 1 ? '' : 's'}')),
+          if (active)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, 0),
+              child: const Text('Turn off', style: TextStyle(color: HsColors.danger)),
+            ),
+        ],
+      ),
+    );
+    if (days == null || !context.mounted) return;
+    await _run(context, ref, () => ref.read(gameRepositoryProvider).setBusyMode(days),
+        days == 0 ? 'Busy mode off from tomorrow.' : 'Busy mode on for $days day${days == 1 ? '' : 's'}.');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(todayProvider).value;
+    if (t == null) return const SizedBox.shrink();
+    final busy = t.busyUntil != null;
+    return Column(children: [
+      ListTile(
+        leading: const Icon(Icons.alarm),
+        title: const Text('Wake-up time'),
+        subtitle: Text('${t.wakeTime}  (check in up to 1 hour before, 30 min after)'),
+        onTap: () => _pickWake(context, ref, t),
+      ),
+      ListTile(
+        leading: const Icon(Icons.track_changes),
+        title: const Text('Focus stats'),
+        subtitle: Text(t.focusStats.map((c) => statNames[c] ?? c).join(', ')),
+        onTap: () => _pickStats(context, ref, t),
+      ),
+      ListTile(
+        leading: const Icon(Icons.bedtime_outlined),
+        title: const Text('Take a rest day'),
+        subtitle: Text(t.mode == 'rest'
+            ? 'Resting today'
+            : t.restAvailable
+                ? 'One per week. Streak stays safe.'
+                : 'Already used this week'),
+        enabled: t.restAvailable && t.mode != 'rest',
+        onTap: () => _rest(context, ref),
+      ),
+      ListTile(
+        leading: const Icon(Icons.work_history_outlined),
+        title: const Text('Busy mode'),
+        subtitle: Text(busy ? 'On until ${t.busyUntil}' : 'Off'),
+        onTap: () => _busy(context, ref, busy),
+      ),
+    ]);
+  }
+}
+
+class _FocusStatsDialog extends StatefulWidget {
+  const _FocusStatsDialog({required this.initial});
+  final List<String> initial;
+
+  @override
+  State<_FocusStatsDialog> createState() => _FocusStatsDialogState();
+}
+
+class _FocusStatsDialogState extends State<_FocusStatsDialog> {
+  late final Set<String> _sel = {...widget.initial};
+  static const _codes = ['STR', 'INT', 'DIS', 'WIS', 'AGI', 'VIT', 'CHA', 'WLT', 'CRF'];
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: HsColors.surface,
+      title: const Text('Pick 3 focus stats'),
+      content: Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final c in _codes)
+          FilterChip(
+            label: Text(statNames[c] ?? c),
+            selected: _sel.contains(c),
+            onSelected: (v) => setState(() {
+              if (v && _sel.length < 3) _sel.add(c);
+              if (!v) _sel.remove(c);
+            }),
+          ),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
+        TextButton(
+          onPressed: _sel.length == 3 ? () => Navigator.pop(context, _sel.toList()) : null,
+          child: Text('SAVE (${_sel.length}/3)'),
+        ),
+      ],
     );
   }
 }
