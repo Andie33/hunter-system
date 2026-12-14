@@ -63,7 +63,7 @@ class _AwakeningRevealState extends ConsumerState<AwakeningReveal> {
     final names = ref.watch(classNamesProvider).value ?? const <String, String>{};
     final className = r.classCode == null ? '—' : (names[r.classCode] ?? r.classCode!);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 32), children: [
-      const Center(
+      Center(
         child: Text('AWAKENING COMPLETE',
             style: TextStyle(color: HsColors.cyan, letterSpacing: 4, fontWeight: FontWeight.w800)),
       ),
@@ -81,10 +81,10 @@ class _AwakeningRevealState extends ConsumerState<AwakeningReveal> {
                 SizedBox(
                   width: 44,
                   child: Text(r.stats[i].stat,
-                      style: const TextStyle(fontWeight: FontWeight.w800, color: HsColors.textDim)),
+                      style: TextStyle(fontWeight: FontWeight.w800, color: HsColors.textDim)),
                 ),
                 Expanded(child: Text(statNames[r.stats[i].stat] ?? '')),
-                Text('Lv ${r.stats[i].level}', style: const TextStyle(color: HsColors.textDim)),
+                Text('Lv ${r.stats[i].level}', style: TextStyle(color: HsColors.textDim)),
                 const SizedBox(width: 12),
                 RankBadge(rank: r.stats[i].rank, size: 30),
               ]),
@@ -100,7 +100,7 @@ class _AwakeningRevealState extends ConsumerState<AwakeningReveal> {
           opacity: _rank ? 1 : 0,
           duration: const Duration(milliseconds: 400),
           child: Column(children: [
-            const Text('HUNTER RANK', style: TextStyle(color: HsColors.textDim, letterSpacing: 3)),
+            Text('HUNTER RANK', style: TextStyle(color: HsColors.textDim, letterSpacing: 3)),
             const SizedBox(height: 10),
             RankBadge(rank: r.overallRank, size: 96),
             const SizedBox(height: 8),
@@ -113,7 +113,7 @@ class _AwakeningRevealState extends ConsumerState<AwakeningReveal> {
         opacity: _class ? 1 : 0,
         duration: const Duration(milliseconds: 600),
         child: Column(children: [
-          const Text('CLASS ASSIGNED', style: TextStyle(color: HsColors.textDim, letterSpacing: 3)),
+          Text('CLASS ASSIGNED', style: TextStyle(color: HsColors.textDim, letterSpacing: 3)),
           const SizedBox(height: 6),
           Text(className,
               style: TextStyle(
@@ -123,7 +123,7 @@ class _AwakeningRevealState extends ConsumerState<AwakeningReveal> {
                 shadows: [Shadow(color: HsColors.violet.withValues(alpha: 0.8), blurRadius: 20)],
               )),
           const SizedBox(height: 4),
-          const Text('Based on your two strongest stats. It can change as you grow.',
+          Text('Based on your two strongest stats. It can change as you grow.',
               textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
         ]),
       ),

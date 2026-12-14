@@ -8,13 +8,14 @@ import '../data/social_repository.dart';
 import '../../competition/presentation/arena_view.dart';
 import 'party_view.dart';
 import 'social_widgets.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Social hub: Feed, Friends (board, rival, duels), Party (streak + vows), Arena (league, ladders, area war).
 class SocialTab extends StatelessWidget {
   const SocialTab({super.key});
 
   @override
-  Widget build(BuildContext context) => const DefaultTabController(
+  Widget build(BuildContext context) => DefaultTabController(
         length: 4,
         child: Column(children: [
           TabBar(
@@ -77,21 +78,21 @@ class _FeedView extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async => refreshSocial(ref),
       child: feed.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (e, _) => _Retry(onTap: () => refreshSocial(ref)),
         data: (events) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
           if (events.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Text('No wins yet. Add friends to see theirs here.',
                   textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
             ),
-          for (final e in events) _FeedCard(e),
+          for (final (i, e) in events.indexed) FadeIn(key: ValueKey('f${e.id}'), delay: FadeIn.stagger(i), child: _FeedCard(e)),
           const SizedBox(height: 16),
-          const Icon(Icons.check_circle_outline, color: HsColors.textDim),
+          Icon(Icons.check_circle_outline, color: HsColors.textDim),
           const SizedBox(height: 6),
           const Text("You're all caught up.", textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700)),
-          const Text('Your quests are waiting.', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
+          Text('Your quests are waiting.', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
           const SizedBox(height: 10),
           Center(
             child: OutlinedButton(
@@ -123,7 +124,7 @@ class _FeedCard extends ConsumerWidget {
             PlayerAvatar(player: e.player, size: 36),
             const SizedBox(width: 10),
             Expanded(child: PlayerName(player: e.mine ? _you(e.player) : e.player)),
-            Text(ago(e.at), style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+            Text(ago(e.at), style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           ]),
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -199,7 +200,7 @@ class _FriendsView extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async => refreshSocial(ref),
       child: board.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (e, _) => _Retry(onTap: () => refreshSocial(ref)),
         data: (b) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
           if (rival != null) _RivalCard(rival),
@@ -211,16 +212,16 @@ class _FriendsView extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: PlayerAvatar(player: p),
                 title: PlayerName(player: p),
-                subtitle: Text(playerLine(p), style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                subtitle: Text(playerLine(p), style: TextStyle(color: HsColors.textDim, fontSize: 12)),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(
                     tooltip: 'Decline',
-                    icon: const Icon(Icons.close, color: HsColors.textDim),
+                    icon: Icon(Icons.close, color: HsColors.textDim),
                     onPressed: () => runSocial(context, ref, () => ref.read(socialRepositoryProvider).respond(p.id, false)),
                   ),
                   IconButton(
                     tooltip: 'Accept',
-                    icon: const Icon(Icons.check, color: HsColors.cyan),
+                    icon: Icon(Icons.check, color: HsColors.cyan),
                     onPressed: () => runSocial(context, ref, () => ref.read(socialRepositoryProvider).respond(p.id, true),
                         done: 'You and ${p.name} are now friends.'),
                   ),
@@ -230,7 +231,7 @@ class _FriendsView extends ConsumerWidget {
           const _Header('THIS WEEK'),
           for (final (i, r) in b.rows.indexed) _BoardTile(rank: i + 1, row: r),
           if (b.rows.length <= 1)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
               child: Text('Just you so far. Add a friend to start competing.', style: TextStyle(color: HsColors.textDim)),
             ),
@@ -258,7 +259,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 16, bottom: 6),
-        child: Text(text, style: const TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12, fontWeight: FontWeight.w700)),
+        child: Text(text, style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12, fontWeight: FontWeight.w700)),
       );
 }
 
@@ -281,7 +282,7 @@ class _BoardTile extends StatelessWidget {
           border: Border.all(color: row.me ? HsColors.cyan.withValues(alpha: 0.5) : HsColors.surfaceHigh),
         ),
         child: Row(children: [
-          SizedBox(width: 22, child: Text('$rank', style: const TextStyle(fontWeight: FontWeight.w800, color: HsColors.textDim))),
+          SizedBox(width: 22, child: Text('$rank', style: TextStyle(fontWeight: FontWeight.w800, color: HsColors.textDim))),
           // quest ring: today's quests done
           SizedBox(
             width: 44,
@@ -305,14 +306,14 @@ class _BoardTile extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PlayerName(player: p, suffix: row.me ? ' (you)' : null),
               Text('${playerLine(p)} · ${row.done}/${row.total} quests',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${row.weekXp}', style: const TextStyle(fontWeight: FontWeight.w800, color: HsColors.cyan)),
+            Text('${row.weekXp}', style: TextStyle(fontWeight: FontWeight.w800, color: HsColors.cyan)),
             Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.local_fire_department, size: 13, color: Colors.orange),
-              Text('${row.streak}', style: const TextStyle(fontSize: 12, color: HsColors.textDim)),
+              Text('${row.streak}', style: TextStyle(fontSize: 12, color: HsColors.textDim)),
             ]),
           ]),
         ]),
@@ -339,7 +340,7 @@ class _RivalCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('RIVAL OF THE WEEK', style: TextStyle(color: HsColors.danger, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w800)),
+            Text('RIVAL OF THE WEEK', style: TextStyle(color: HsColors.danger, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Row(children: [
               PlayerAvatar(player: r.player, size: 44),
@@ -347,15 +348,15 @@ class _RivalCard extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   PlayerName(player: r.player),
-                  Text(playerLine(r.player), style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                  Text(playerLine(r.player), style: TextStyle(color: HsColors.textDim, fontSize: 12)),
                 ]),
               ),
             ]),
             const SizedBox(height: 10),
             Row(children: [
-              Text('You ${r.myWeek}', style: const TextStyle(color: HsColors.cyan, fontWeight: FontWeight.w700)),
+              Text('You ${r.myWeek}', style: TextStyle(color: HsColors.cyan, fontWeight: FontWeight.w700)),
               const Spacer(),
-              Text('${r.theirWeek} ${r.player.name}', style: const TextStyle(color: HsColors.danger, fontWeight: FontWeight.w700)),
+              Text('${r.theirWeek} ${r.player.name}', style: TextStyle(color: HsColors.danger, fontWeight: FontWeight.w700)),
             ]),
             const SizedBox(height: 4),
             VersusBar(mine: r.myWeek, theirs: r.theirWeek),
@@ -366,7 +367,7 @@ class _RivalCard extends StatelessWidget {
                   : ahead
                       ? 'You lead by $gap XP. Keep the gap.'
                       : 'Only $gap XP behind. One focus session closes it.',
-              style: const TextStyle(color: HsColors.textDim, fontSize: 12),
+              style: TextStyle(color: HsColors.textDim, fontSize: 12),
             ),
           ]),
         ),
@@ -395,7 +396,7 @@ class _DuelCard extends ConsumerWidget {
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const Icon(Icons.sports_kabaddi, color: HsColors.cyan, size: 20),
+            Icon(Icons.sports_kabaddi, color: HsColors.cyan, size: 20),
             const SizedBox(width: 8),
             Text('DUEL vs ', style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1)),
             Flexible(child: PlayerName(player: d.opponent)),
@@ -405,9 +406,9 @@ class _DuelCard extends ConsumerWidget {
           if (d.status != 'pending') ...[
             const SizedBox(height: 8),
             Row(children: [
-              Text('You ${d.myXp}', style: const TextStyle(color: HsColors.cyan, fontWeight: FontWeight.w700)),
+              Text('You ${d.myXp}', style: TextStyle(color: HsColors.cyan, fontWeight: FontWeight.w700)),
               const Spacer(),
-              Text('${d.theirXp}', style: const TextStyle(color: HsColors.danger, fontWeight: FontWeight.w700)),
+              Text('${d.theirXp}', style: TextStyle(color: HsColors.danger, fontWeight: FontWeight.w700)),
             ]),
             const SizedBox(height: 4),
             VersusBar(mine: d.myXp, theirs: d.theirXp),
@@ -451,9 +452,9 @@ class _PlayerSheet extends ConsumerWidget {
           leading: PlayerAvatar(player: p, size: 48),
           title: PlayerName(player: p),
           subtitle: Text([playerLine(p), if (p.title != null) p.title!, if (p.area != null) p.area!].join(' · '),
-              style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+              style: TextStyle(color: HsColors.textDim, fontSize: 12)),
         ),
-        const Divider(color: HsColors.surfaceHigh),
+        Divider(color: HsColors.surfaceHigh),
         ListTile(
           leading: const Icon(Icons.compare_arrows),
           title: const Text('Compare stats'),
@@ -465,7 +466,7 @@ class _PlayerSheet extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.sports_kabaddi),
           title: const Text('Duel: 3 days'),
-          subtitle: const Text('Most XP wins a chest', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
+          subtitle: Text('Most XP wins a chest', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           onTap: () => act(() => repo.challenge(p.id, 3), p.isBot ? 'Duel started!' : 'Challenge sent.'),
         ),
         ListTile(
@@ -479,8 +480,8 @@ class _PlayerSheet extends ConsumerWidget {
           onTap: () => act(() => repo.addMember(p.id), '${p.name} joined your party.'),
         ),
         ListTile(
-          leading: const Icon(Icons.person_remove_outlined, color: HsColors.textDim),
-          title: const Text('Remove friend', style: TextStyle(color: HsColors.textDim)),
+          leading: Icon(Icons.person_remove_outlined, color: HsColors.textDim),
+          title: Text('Remove friend', style: TextStyle(color: HsColors.textDim)),
           onTap: () => act(() => repo.removeFriend(p.id), 'Removed.'),
         ),
       ]),
@@ -530,10 +531,10 @@ class _SearchSheetState extends ConsumerState<_SearchSheet> {
           ),
           Expanded(
             child: _results == null
-                ? const Center(child: CircularProgressIndicator())
+                ? const HsLoader()
                 : ListView(children: [
                     if (_results!.isEmpty)
-                      const Padding(padding: EdgeInsets.all(16), child: Text('No players found.', style: TextStyle(color: HsColors.textDim))),
+                      Padding(padding: EdgeInsets.all(16), child: Text('No players found.', style: TextStyle(color: HsColors.textDim))),
                     for (final p in _results!) _row(p),
                   ]),
           ),
@@ -548,12 +549,12 @@ class _SearchSheetState extends ConsumerState<_SearchSheet> {
       leading: PlayerAvatar(player: p),
       title: PlayerName(player: p),
       subtitle: Text([playerLine(p), if (p.area != null) p.area!].join(' · '),
-          style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+          style: TextStyle(color: HsColors.textDim, fontSize: 12)),
       trailing: switch (status) {
-        'friends' || 'accepted' => const Icon(Icons.check_circle, color: HsColors.cyan),
-        'sent' || 'pending' => const Text('SENT', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
+        'friends' || 'accepted' => Icon(Icons.check_circle, color: HsColors.cyan),
+        'sent' || 'pending' => Text('SENT', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
         _ => IconButton(
-            icon: const Icon(Icons.person_add_alt, color: HsColors.cyan),
+            icon: Icon(Icons.person_add_alt, color: HsColors.cyan),
             onPressed: () async {
               try {
                 final r = await ref.read(socialRepositoryProvider).sendRequest(p.id);

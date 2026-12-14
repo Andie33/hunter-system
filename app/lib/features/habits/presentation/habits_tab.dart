@@ -7,6 +7,7 @@ import '../../../core/widgets/system_panel.dart';
 import '../../game/data/game_repository.dart';
 import '../../game/domain/today.dart';
 import '../../game/presentation/reward_presenter.dart';
+import '../../../core/widgets/motion.dart';
 
 const _suggestions = ['Doomscrolling', 'Smoking', 'Vaping', 'Junk food', 'Late nights', 'Gaming binges', 'Bad language'];
 
@@ -48,7 +49,7 @@ class HabitsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
     return today.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const HsLoader(),
       error: (_, _) => Center(
         child: TextButton(onPressed: () => refreshGame(ref), child: const Text('Could not load. Tap to retry.')),
       ),
@@ -146,17 +147,17 @@ class _HabitCardState extends ConsumerState<_HabitCard> {
           ),
         ]),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('${h.days}', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: HsColors.violet)),
+          Text('${h.days}', style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: HsColors.violet)),
           const SizedBox(width: 8),
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(h.days == 1 ? 'day clean' : 'days clean', style: const TextStyle(color: HsColors.textDim)),
+            child: Text(h.days == 1 ? 'day clean' : 'days clean', style: TextStyle(color: HsColors.textDim)),
           ),
           const Spacer(),
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text('best ${h.bestDays > h.days ? h.bestDays : h.days}',
-                style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           ),
         ]),
         const SizedBox(height: 8),

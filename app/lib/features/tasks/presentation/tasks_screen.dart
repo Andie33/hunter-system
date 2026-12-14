@@ -8,6 +8,7 @@ import '../../game/data/game_repository.dart';
 import '../../game/presentation/reward_presenter.dart';
 import '../../rewards/data/rewards_repository.dart';
 import '../data/tasks_repository.dart';
+import '../../../core/widgets/motion.dart';
 
 Future<String?> _ask(BuildContext context, String title, String hint) {
   final c = TextEditingController();
@@ -49,17 +50,17 @@ class TasksScreen extends ConsumerWidget {
         label: const Text('TASK'),
       ),
       body: tasks.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (_, _) => Center(child: TextButton(onPressed: () => ref.invalidate(tasksProvider), child: const Text('Retry'))),
         data: (list) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 100), children: [
-          const Text(
+          Text(
             'Postpone a task 3 times (or leave it overdue) and it becomes a boss that grows stronger every day. '
             'Break it into small steps to hit it, then finish it for big loot.',
             style: TextStyle(color: HsColors.textDim, fontSize: 12, height: 1.4),
           ),
           const SizedBox(height: 16),
           if (list.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 40),
               child: Text('No open tasks. Add the thing you have been avoiding.',
                   textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
@@ -142,18 +143,18 @@ class BossCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1C0F18),
+        color: Color.alphaBlend(HsColors.danger.withValues(alpha: 0.08), HsColors.surface),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: HsColors.danger.withValues(alpha: 0.8)),
         boxShadow: [BoxShadow(color: HsColors.danger.withValues(alpha: 0.25), blurRadius: 16)],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Icon(Icons.whatshot, color: HsColors.danger),
+          Icon(Icons.whatshot, color: HsColors.danger),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('PROCRASTINATION BOSS', style: TextStyle(color: HsColors.danger, fontSize: 10, letterSpacing: 2)),
+              Text('PROCRASTINATION BOSS', style: TextStyle(color: HsColors.danger, fontSize: 10, letterSpacing: 2)),
               Text(t.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
             ]),
           ),
@@ -165,7 +166,7 @@ class BossCard extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text('HP ${t.hp} / ${t.maxHp}${t.bossDays > 0 ? ' · grew for ${t.bossDays} day${t.bossDays == 1 ? '' : 's'}' : ''}',
-            style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+            style: TextStyle(color: HsColors.textDim, fontSize: 12)),
         if (!compact) ...[
           const SizedBox(height: 8),
           for (final s in t.subtasks)

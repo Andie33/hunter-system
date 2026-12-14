@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../data/social_repository.dart';
 import 'social_widgets.dart';
+import '../../../core/widgets/motion.dart';
 
 final _compareProvider = FutureProvider.family<Comparison, String>((ref, id) => ref.watch(socialRepositoryProvider).compare(id));
 
@@ -18,20 +19,20 @@ class CompareScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('COMPARE')),
       body: c.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(errorText(e), style: const TextStyle(color: HsColors.textDim))),
+        loading: () => const HsLoader(),
+        error: (e, _) => Center(child: Text(errorText(e), style: TextStyle(color: HsColors.textDim))),
         data: (c) {
           final wins = c.stats.where((s) => s.me > s.them).length;
           final losses = c.stats.where((s) => s.them > s.me).length;
           return ListView(padding: const EdgeInsets.all(16), children: [
             Row(children: [
               Expanded(child: _Side(player: c.me, label: 'You')),
-              const Text('VS', style: TextStyle(fontWeight: FontWeight.w900, color: HsColors.textDim, letterSpacing: 2)),
+              Text('VS', style: TextStyle(fontWeight: FontWeight.w900, color: HsColors.textDim, letterSpacing: 2)),
               Expanded(child: _Side(player: c.them)),
             ]),
             const SizedBox(height: 16),
             Text('This week: You ${c.myWeek} XP · ${c.them.name} ${c.theirWeek} XP',
-                textAlign: TextAlign.center, style: const TextStyle(color: HsColors.textDim)),
+                textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
             const SizedBox(height: 6),
             VersusBar(mine: c.myWeek, theirs: c.theirWeek),
             const SizedBox(height: 16),
@@ -46,7 +47,7 @@ class CompareScreen extends ConsumerWidget {
                   ),
                   Expanded(
                     child: Column(children: [
-                      Text(s.name, style: const TextStyle(fontSize: 12, color: HsColors.textDim)),
+                      Text(s.name, style: TextStyle(fontSize: 12, color: HsColors.textDim)),
                       const SizedBox(height: 3),
                       VersusBar(mine: s.me, theirs: s.them),
                     ]),

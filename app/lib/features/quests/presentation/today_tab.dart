@@ -22,6 +22,7 @@ import '../../game/domain/models.dart';
 import '../../game/domain/today.dart';
 import '../../game/presentation/reward_presenter.dart';
 import '../../home/presentation/home_screen.dart';
+import '../../../core/widgets/motion.dart';
 
 class TodayTab extends ConsumerWidget {
   const TodayTab({super.key});
@@ -48,7 +49,7 @@ class TodayTab extends ConsumerWidget {
     }
     final d = dash.value;
     final t = today.value;
-    if (d == null || t == null) return const Center(child: CircularProgressIndicator());
+    if (d == null || t == null) return const HsLoader();
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -75,7 +76,8 @@ class TodayTab extends ConsumerWidget {
             const SystemPanel(child: Text('No quests today. Aaram karein, Hunter.', textAlign: TextAlign.center))
           else ...[
             if (t.cleared) const _DayClearedPanel(),
-            for (final q in t.quests) DailyQuestTile(quest: q, today: t),
+            for (final (i, q) in t.quests.indexed)
+              FadeIn(key: ValueKey('q${q.id}'), delay: FadeIn.stagger(i), child: DailyQuestTile(quest: q, today: t)),
           ],
           const _ExtrasSection(),
           if (d.tutorial.any((q) => !q.done)) ...[
@@ -95,7 +97,7 @@ class TodayTab extends ConsumerWidget {
             children: [for (final s in d.stats) _StatTile(stat: s, focus: t.focusStats.contains(s.code))],
           ),
           if (t.balanceUnlocked)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 10),
               child: Text('Hidden stat unlocked: BALANCE. Clear days across 3+ stats to grow it.',
                   style: TextStyle(color: HsColors.gold, fontSize: 12)),
@@ -180,13 +182,13 @@ class _HunterCard extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(d.displayName ?? 'Hunter', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-              Text('@${d.username ?? ''}  ·  #${d.signupNumber}', style: const TextStyle(color: HsColors.textDim)),
+              Text('@${d.username ?? ''}  ·  #${d.signupNumber}', style: TextStyle(color: HsColors.textDim)),
               const SizedBox(height: 2),
-              Text(d.className ?? '', style: const TextStyle(color: HsColors.violet, fontWeight: FontWeight.w700)),
+              Text(d.className ?? '', style: TextStyle(color: HsColors.violet, fontWeight: FontWeight.w700)),
             ]),
           ),
           Column(children: [
-            const Text('LEVEL', style: TextStyle(color: HsColors.textDim, fontSize: 11, letterSpacing: 2)),
+            Text('LEVEL', style: TextStyle(color: HsColors.textDim, fontSize: 11, letterSpacing: 2)),
             CountUp(value: d.hunterLevel, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
           ]),
         ]),
@@ -195,9 +197,9 @@ class _HunterCard extends StatelessWidget {
         const SizedBox(height: 6),
         Row(children: [
           Text('${d.levelXp} / ${d.levelXpNeeded} XP to level ${d.hunterLevel + 1}',
-              style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+              style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           const Spacer(),
-          Text('${d.totalXp} total', style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+          Text('${d.totalXp} total', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
         ]),
       ]),
     );
@@ -217,12 +219,12 @@ class _DayCard extends StatelessWidget {
       decoration: BoxDecoration(color: HsColors.surface, borderRadius: BorderRadius.circular(14)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.local_fire_department, color: HsColors.gold, size: 20),
+          Icon(Icons.local_fire_department, color: HsColors.gold, size: 20),
           const SizedBox(width: 4),
           Text('${t.streak}-day streak',
-              style: const TextStyle(fontWeight: FontWeight.w800, color: HsColors.gold)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: HsColors.gold)),
           const SizedBox(width: 6),
-          Text('best ${t.best}', style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+          Text('best ${t.best}', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           const Spacer(),
           for (var i = 0; i < 3; i++)
             Icon(i < t.shields ? Icons.shield : Icons.shield_outlined,
@@ -230,18 +232,18 @@ class _DayCard extends StatelessWidget {
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          const Text('TODAY', style: TextStyle(color: HsColors.textDim, fontSize: 12, letterSpacing: 2)),
+          Text('TODAY', style: TextStyle(color: HsColors.textDim, fontSize: 12, letterSpacing: 2)),
           const Spacer(),
           if (d.combo > 1)
             Text('COMBO x${d.combo}  ',
-                style: const TextStyle(color: HsColors.violet, fontSize: 12, fontWeight: FontWeight.w800)),
+                style: TextStyle(color: HsColors.violet, fontSize: 12, fontWeight: FontWeight.w800)),
           Text('${d.todayXp} / ${d.dailyCap} XP',
               style: TextStyle(color: full ? HsColors.danger : HsColors.text, fontSize: 12)),
         ]),
         const SizedBox(height: 8),
         XpBar(value: d.dailyCap == 0 ? 0 : d.todayXp / d.dailyCap, height: 6),
         if (full)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text('Daily XP limit reached. Rest bhi zaroori hai!',
                 style: TextStyle(color: HsColors.textDim, fontSize: 12)),
@@ -264,13 +266,13 @@ class _RankOnTheLine extends StatelessWidget {
           border: Border.all(color: HsColors.danger.withValues(alpha: 0.6)),
         ),
         child: Row(children: [
-          const Icon(Icons.warning_amber_rounded, color: HsColors.danger),
+          Icon(Icons.warning_amber_rounded, color: HsColors.danger),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'RANK ON THE LINE: $missed/3 empty days in a row. '
               'Do at least one quest today or you get closer to dropping a tier.',
-              style: const TextStyle(color: HsColors.danger, fontSize: 13, height: 1.4),
+              style: TextStyle(color: HsColors.danger, fontSize: 13, height: 1.4),
             ),
           ),
         ]),
@@ -305,10 +307,10 @@ class _GoalReminder extends StatelessWidget {
         decoration: BoxDecoration(
           color: HsColors.surface,
           borderRadius: BorderRadius.circular(12),
-          border: const Border(left: BorderSide(color: HsColors.gold, width: 3)),
+          border: Border(left: BorderSide(color: HsColors.gold, width: 3)),
         ),
         child: Text.rich(TextSpan(children: [
-          const TextSpan(
+          TextSpan(
               text: 'WHY YOU STARTED  ', style: TextStyle(color: HsColors.gold, fontSize: 11, letterSpacing: 1.5)),
           TextSpan(text: goal),
         ])),
@@ -354,7 +356,7 @@ class _SectionTitle extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 10, left: 2),
         child: Row(children: [
           Text(text,
-              style: const TextStyle(
+              style: TextStyle(
                   color: HsColors.cyan, letterSpacing: 3, fontSize: 12, fontWeight: FontWeight.w700)),
           const Spacer(),
           if (trailing != null)
@@ -435,17 +437,17 @@ class _DailyQuestTileState extends ConsumerState<DailyQuestTile> {
                 Text(q.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                 if (q.subtitle.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(q.subtitle, style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                  Text(q.subtitle, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
                 ],
                 const SizedBox(height: 6),
                 Row(children: [
                   Text('+${q.xp} XP  ·  ${q.stat}',
-                      style: const TextStyle(color: HsColors.cyan, fontSize: 12, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: HsColors.cyan, fontSize: 12, fontWeight: FontWeight.w700)),
                   if (!q.done && (q.verification == 'focus' || q.verification == 'reading')) ...[
                     const SizedBox(width: 10),
                     Text(
                       q.verification == 'focus' ? '${q.progress}/${q.target} min' : '${q.progress}/${q.target} pages',
-                      style: const TextStyle(color: HsColors.textDim, fontSize: 12),
+                      style: TextStyle(color: HsColors.textDim, fontSize: 12),
                     ),
                   ],
                 ]),
@@ -453,7 +455,7 @@ class _DailyQuestTileState extends ConsumerState<DailyQuestTile> {
             ),
             const SizedBox(width: 8),
             if (q.done)
-              const Icon(Icons.check_circle, color: HsColors.cyan)
+              Icon(Icons.check_circle, color: HsColors.cyan)
             else
               _action(q),
           ]),
@@ -488,7 +490,7 @@ class _DailyQuestTileState extends ConsumerState<DailyQuestTile> {
         return SizedBox(
           width: 86,
           child: Text('Window\n${widget.today.wakeWindow}',
-              textAlign: TextAlign.center, style: const TextStyle(color: HsColors.textDim, fontSize: 11)),
+              textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, fontSize: 11)),
         );
       default:
         return button('DONE', _completeSelf);
@@ -506,7 +508,7 @@ Future<void> showReadingSheet(BuildContext context, WidgetRef ref) async {
     builder: (context) => Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('LOG READING', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
+        Text('LOG READING', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
         const SizedBox(height: 16),
         TextField(
           controller: pages,
@@ -519,7 +521,7 @@ Future<void> showReadingSheet(BuildContext context, WidgetRef ref) async {
         const SizedBox(height: 16),
         FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('SAVE')),
         const SizedBox(height: 6),
-        const Text('3 XP per page, up to 60 pages a day.',
+        Text('3 XP per page, up to 60 pages a day.',
             textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
       ]),
     ),
@@ -566,10 +568,10 @@ class _TutorialTileState extends ConsumerState<_TutorialTile> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(q.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-              Text(q.subtitle, style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+              Text(q.subtitle, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
               const SizedBox(height: 6),
               Text('+${q.xp} XP  ·  ${q.stat}',
-                  style: const TextStyle(color: HsColors.violet, fontSize: 12, fontWeight: FontWeight.w700)),
+                  style: TextStyle(color: HsColors.violet, fontSize: 12, fontWeight: FontWeight.w700)),
             ]),
           ),
           FilledButton(
@@ -613,12 +615,12 @@ class _StatTile extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text(stat.code, style: const TextStyle(fontWeight: FontWeight.w900)),
-          if (focus) const Icon(Icons.my_location, size: 12, color: HsColors.cyan),
+          if (focus) Icon(Icons.my_location, size: 12, color: HsColors.cyan),
           const Spacer(),
           RankBadge(rank: stat.rank, size: 24),
         ]),
         const Spacer(),
-        Text(stat.name, style: const TextStyle(color: HsColors.textDim, fontSize: 11), overflow: TextOverflow.ellipsis),
+        Text(stat.name, style: TextStyle(color: HsColors.textDim, fontSize: 11), overflow: TextOverflow.ellipsis),
         Text('Lv ${stat.level}', style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         XpBar(value: stat.progress, color: c, height: 4),
@@ -677,7 +679,7 @@ class _ExtrasSection extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (bosses.isNotEmpty) ...[
         const SizedBox(height: 20),
-        const _SectionTitle('BOSSES', trailingColor: HsColors.danger),
+        _SectionTitle('BOSSES', trailingColor: HsColors.danger),
         for (final b in bosses)
           GestureDetector(onTap: () => context.push('/tasks'), child: BossCard(task: b, compact: true)),
       ],
@@ -697,12 +699,12 @@ class _ExtrasSection extends ConsumerWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${d.name} · floor ${d.floor + 1}/${d.floors}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  Text(d.bossNext ? d.bossTask : d.dailyTask, style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                  Text(d.bossNext ? d.bossTask : d.dailyTask, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
                 ]),
               ),
               const SizedBox(width: 8),
               d.clearedToday
-                  ? const Icon(Icons.check_circle, color: HsColors.gold)
+                  ? Icon(Icons.check_circle, color: HsColors.gold)
                   : FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 40)), onPressed: () => clearFloor(context, ref, d), child: const Text('DONE', style: TextStyle(fontSize: 12))),
             ]),
           ),

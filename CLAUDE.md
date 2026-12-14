@@ -170,6 +170,18 @@ Full original brief and detailed plan/schema: see `docs/PLAN.md`.
   the user named in the transaction-local setting `hunter.reset_user`. If no other real player is awakened, the bots
   are deleted and recreated (`private.reset_bots` -> `private.create_bots`). Tests: `supabase/tests/m9_reset.sql`.
 
+## Themes + motion (UI polish)
+
+- 5 palettes in `app/lib/app/theme.dart` (`hsPalettes`: system, daylight (light), crimson, emerald, amethyst), picked in
+  Settings > Theme, saved in localStorage `hs.theme`. `HsColors.*` are **getters** on `HsColors.current`, so never put them
+  in `const` expressions or default parameter values (use `Color? x` + `x ?? HsColors.cyan`). On a switch `main.dart`
+  rebuilds every element (state kept); CustomPainters keep `final HsPalette pal = HsColors.current` and compare it in
+  `shouldRepaint`. `index.html` `hsSetChrome` matches splash + status bar colours. Use `HsColors.good` for "up" green.
+- Motion helpers in `core/widgets/motion.dart`: `HsLoader` (spinner appears only after 250 ms), `FadeIn` (+ `FadeIn.stagger(i)`),
+  `Pressable`. Bottom tabs fade on switch; pages use a fade + rise transition.
+- Gym figure `features/gym/presentation/body_map.dart`: bezier-path body (200x400 box, left half mirrored), muscles by
+  code, tap for details, FRONT/BACK flip (or swipe). Dev preview `/#/dev/settings` shows the theme picker.
+
 ## Conventions
 
 - Flutter code in `app/`, feature-first: `lib/features/<feature>/{data,domain,presentation}`.

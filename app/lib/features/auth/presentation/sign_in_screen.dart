@@ -67,7 +67,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
-                    Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: HsColors.danger)),
+                    Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: HsColors.danger)),
                   ],
                   const SizedBox(height: 16),
                   TextButton(

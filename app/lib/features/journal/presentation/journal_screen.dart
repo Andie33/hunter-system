@@ -6,6 +6,7 @@ import '../../../core/widgets/system_dialog.dart';
 import '../../game/data/game_repository.dart';
 import '../../game/presentation/reward_presenter.dart';
 import '../data/journal_repository.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Opens the editor for a new entry of [kind] (asks for the type when null).
 Future<void> newJournalEntry(BuildContext context, WidgetRef ref, {String? kind}) async {
@@ -14,7 +15,7 @@ Future<void> newJournalEntry(BuildContext context, WidgetRef ref, {String? kind}
     backgroundColor: HsColors.surface,
     builder: (context) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.all(16),
           child: Text('NEW ENTRY', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
         ),
@@ -50,7 +51,7 @@ class JournalScreen extends ConsumerWidget {
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('CANCEL')),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('DELETE ALL', style: TextStyle(color: HsColors.danger)),
+            child: Text('DELETE ALL', style: TextStyle(color: HsColors.danger)),
           ),
         ],
       ),
@@ -81,12 +82,12 @@ class JournalScreen extends ConsumerWidget {
         label: const Text('WRITE'),
       ),
       body: entries.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (_, _) => Center(
           child: TextButton(onPressed: () => ref.invalidate(journalProvider), child: const Text('Could not load. Tap to retry.')),
         ),
         data: (list) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 100), children: [
-          const Row(children: [
+          Row(children: [
             Icon(Icons.lock_outline, size: 16, color: HsColors.textDim),
             SizedBox(width: 8),
             Expanded(
@@ -99,7 +100,7 @@ class JournalScreen extends ConsumerWidget {
           ]),
           const SizedBox(height: 16),
           if (list.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 60),
               child: Text('No entries yet. Write your first one: what went well today?',
                   textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
@@ -114,7 +115,7 @@ class JournalScreen extends ConsumerWidget {
                     maxLines: 3, overflow: TextOverflow.ellipsis),
                 isThreeLine: true,
                 trailing: e.kind == 'decision' && e.outcome == null && e.reviewOn != null
-                    ? const Icon(Icons.schedule, color: HsColors.gold, size: 18)
+                    ? Icon(Icons.schedule, color: HsColors.gold, size: 18)
                     : null,
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => JournalEditor(entry: e))),
               ),
@@ -251,7 +252,7 @@ class _JournalEditorState extends ConsumerState<JournalEditor> {
             ),
           ),
         for (final p in prompts) ...[
-          Text(p.$2, style: const TextStyle(color: HsColors.cyan, fontWeight: FontWeight.w700)),
+          Text(p.$2, style: TextStyle(color: HsColors.cyan, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TextField(controller: _answers[p.$1], maxLines: null, minLines: 2),
           const SizedBox(height: 16),
@@ -274,14 +275,14 @@ class _JournalEditorState extends ConsumerState<JournalEditor> {
           ),
         if (_kind == 'decision' && !_isNew) ...[
           Text('What actually happened?${widget.entry!.reviewOn != null ? ' (review on ${widget.entry!.reviewOn})' : ''}',
-              style: const TextStyle(color: HsColors.gold, fontWeight: FontWeight.w700)),
+              style: TextStyle(color: HsColors.gold, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           TextField(controller: _outcome, maxLines: null, minLines: 2),
         ],
         const SizedBox(height: 12),
         Text(
           _isNew ? '$_words words · write it yourself (pasted text earns no XP)' : '$_words words · editing does not change XP',
-          style: const TextStyle(color: HsColors.textDim, fontSize: 12),
+          style: TextStyle(color: HsColors.textDim, fontSize: 12),
         ),
       ]),
       bottomNavigationBar: SafeArea(

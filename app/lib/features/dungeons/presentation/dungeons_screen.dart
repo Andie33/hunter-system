@@ -10,6 +10,7 @@ import '../../game/domain/models.dart';
 import '../../game/presentation/reward_presenter.dart';
 import '../../rewards/data/rewards_repository.dart';
 import '../data/dungeons_repository.dart';
+import '../../../core/widgets/motion.dart';
 
 Future<void> clearFloor(BuildContext context, WidgetRef ref, Dungeon d) async {
   try {
@@ -42,10 +43,10 @@ class DungeonsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('DUNGEONS')),
       body: data.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (_, _) => Center(child: TextButton(onPressed: () => ref.invalidate(dungeonsProvider), child: const Text('Retry'))),
         data: (ds) => ListView(padding: const EdgeInsets.all(16), children: [
-          const Text(
+          Text(
             'Multi-day challenges. Clear one floor each day; miss a day and the gate closes. '
             'The last floor is the boss. You can be in 2 dungeons at once.',
             style: TextStyle(color: HsColors.textDim, fontSize: 12, height: 1.4),
@@ -54,7 +55,7 @@ class DungeonsScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text('The gate closed on ${ds.recentFail}. No shame: enter again when ready.',
-                  style: const TextStyle(color: HsColors.gold, fontSize: 13)),
+                  style: TextStyle(color: HsColors.gold, fontSize: 13)),
             ),
           const SizedBox(height: 12),
           for (final d in ds.list) _DungeonCard(d: d),
@@ -89,7 +90,7 @@ class _DungeonCard extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(d.name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 Text('${d.floors} floors · ${statNames[d.stat] ?? d.stat}${d.clearedBefore ? ' · cleared before' : ''}',
-                    style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                    style: TextStyle(color: HsColors.textDim, fontSize: 12)),
               ]),
             ),
           ]),
@@ -111,7 +112,7 @@ class _DungeonCard extends ConsumerWidget {
                   await ref.read(dungeonsRepositoryProvider).leave(d.runId!);
                   ref.invalidate(dungeonsProvider);
                 },
-                child: const Text('Leave', style: TextStyle(color: HsColors.textDim)),
+                child: Text('Leave', style: TextStyle(color: HsColors.textDim)),
               ),
               const Spacer(),
               FilledButton(
@@ -123,7 +124,7 @@ class _DungeonCard extends ConsumerWidget {
           ] else ...[
             const SizedBox(height: 6),
             Text('Reward: ${d.rewardXp} XP · rare chest${d.title != null ? ' · title «${d.title}»' : ''}',
-                style: const TextStyle(color: HsColors.gold, fontSize: 12)),
+                style: TextStyle(color: HsColors.gold, fontSize: 12)),
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,

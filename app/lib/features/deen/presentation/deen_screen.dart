@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../data/deen_repository.dart';
+import '../../../core/widgets/motion.dart';
 
-const _green = Color(0xFF5BD68A);
+Color get _green => HsColors.current.isLight ? const Color(0xFF1E8E4E) : const Color(0xFF5BD68A);
 
 /// Private Deen tracker. No XP, no ranks, never shown to anyone else.
 class DeenScreen extends ConsumerWidget {
@@ -20,7 +21,7 @@ class DeenScreen extends ConsumerWidget {
         content: const Text('Salah, Quran, hifz, adhkar, tasbeeh, fasts and good deeds. This cannot be undone.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('CANCEL')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('DELETE', style: TextStyle(color: HsColors.danger))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text('DELETE', style: TextStyle(color: HsColors.danger))),
         ],
       ),
     );
@@ -56,12 +57,12 @@ class DeenScreen extends ConsumerWidget {
         ],
       ),
       body: data.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (_, _) => Center(
           child: TextButton(onPressed: () => ref.invalidate(deenProvider), child: const Text('Could not load. Tap to retry.')),
         ),
         data: (d) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [
-          const Row(children: [
+          Row(children: [
             Icon(Icons.lock_outline, size: 16, color: HsColors.textDim),
             SizedBox(width: 8),
             Expanded(
@@ -112,7 +113,7 @@ class _Card extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text(title, style: const TextStyle(color: _green, letterSpacing: 2, fontWeight: FontWeight.w700, fontSize: 12))),
+            Expanded(child: Text(title, style: TextStyle(color: _green, letterSpacing: 2, fontWeight: FontWeight.w700, fontSize: 12))),
             ?trailing,
           ]),
           const SizedBox(height: 10),
@@ -165,14 +166,14 @@ class _PrayerTimesCard extends StatelessWidget {
               if (e.key == next)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: Text('in ${_left(e.value.difference(now))}', style: const TextStyle(color: _green, fontSize: 12)),
+                  child: Text('in ${_left(e.value.difference(now))}', style: TextStyle(color: _green, fontSize: 12)),
                 ),
               Text(_hm(e.value), style: TextStyle(fontWeight: e.key == next ? FontWeight.w800 : FontWeight.normal)),
             ]),
           ),
         const SizedBox(height: 4),
         Text('Karachi method · ${d.madhab == 'shafi' ? 'standard' : 'Hanafi'} Asr',
-            style: const TextStyle(color: HsColors.textDim, fontSize: 11)),
+            style: TextStyle(color: HsColors.textDim, fontSize: 11)),
       ]),
     );
   }
@@ -247,8 +248,8 @@ class _InsightsCard extends StatelessWidget {
     final khatam = d.quranPagesTotal / 604;
     Widget stat(String v, String l) => Expanded(
           child: Column(children: [
-            Text(v, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _green)),
-            Text(l, textAlign: TextAlign.center, style: const TextStyle(color: HsColors.textDim, fontSize: 11)),
+            Text(v, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _green)),
+            Text(l, textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, fontSize: 11)),
           ]),
         );
     return _Card(
@@ -383,12 +384,12 @@ class _TasbeehCardState extends ConsumerState<_TasbeehCard> {
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text('$n', style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w900)),
-              Text('of ${((n ~/ 33) + 1) * 33}', style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+              Text('of ${((n ~/ 33) + 1) * 33}', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
             ]),
           ),
         ),
         const SizedBox(height: 6),
-        const Text('Tap the circle to count', style: TextStyle(color: HsColors.textDim, fontSize: 11)),
+        Text('Tap the circle to count', style: TextStyle(color: HsColors.textDim, fontSize: 11)),
       ]),
     );
   }
@@ -437,7 +438,7 @@ class _QuranCard extends ConsumerWidget {
           child: LinearProgressIndicator(value: progress, minHeight: 8, backgroundColor: HsColors.surfaceHigh, color: _green),
         ),
         const SizedBox(height: 4),
-        Text('Current khatam: ${d.quranPagesTotal % 604} / 604 pages', style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+        Text('Current khatam: ${d.quranPagesTotal % 604} / 604 pages', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
       ]),
     );
   }
@@ -493,7 +494,7 @@ class _HifzCard extends ConsumerWidget {
       title: 'HIFZ',
       trailing: TextButton(onPressed: add, child: const Text('+ Add')),
       child: d.hifz.isEmpty
-          ? const Text('Track the surahs you are memorising.', style: TextStyle(color: HsColors.textDim))
+          ? Text('Track the surahs you are memorising.', style: TextStyle(color: HsColors.textDim))
           : Column(children: [
               for (final h in d.hifz)
                 Row(children: [
@@ -587,7 +588,7 @@ class _DeedsCard extends ConsumerWidget {
       title: 'SADAQAH & GOOD DEEDS',
       trailing: TextButton(onPressed: add, child: const Text('+ Add')),
       child: d.deeds.isEmpty
-          ? const Text('A private list, between you and Allah.', style: TextStyle(color: HsColors.textDim))
+          ? Text('A private list, between you and Allah.', style: TextStyle(color: HsColors.textDim))
           : Column(children: [
               for (final x in d.deeds)
                 Dismissible(

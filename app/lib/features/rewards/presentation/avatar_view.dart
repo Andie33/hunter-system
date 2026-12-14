@@ -47,6 +47,7 @@ class AvatarView extends StatelessWidget {
 
 class _AvatarPainter extends CustomPainter {
   _AvatarPainter(this.c, this.rank);
+  final HsPalette pal = HsColors.current;
   final Map<String, String> c;
   final String rank;
 
@@ -328,5 +329,5 @@ class _AvatarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AvatarPainter old) => old.c != c || old.rank != rank;
+  bool shouldRepaint(_AvatarPainter old) => old.c != c || old.rank != rank || old.pal != pal;
 }

@@ -36,7 +36,7 @@ class _InstallGuideScreenState extends State<InstallGuideScreen> {
                 child: Text('You are using the installed app. Shabash!', textAlign: TextAlign.center),
               )
             else ...[
-              const Text(
+              Text(
                 'Install Hunter System on your home screen. It opens full-screen like a normal app '
                 'and is needed for notifications on iPhone.',
                 style: TextStyle(color: HsColors.textDim, height: 1.5),
@@ -59,7 +59,7 @@ class _InstallGuideScreenState extends State<InstallGuideScreen> {
                     label: const Text('INSTALL NOW'),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Or do it manually:', style: TextStyle(color: HsColors.textDim)),
+                  Text('Or do it manually:', style: TextStyle(color: HsColors.textDim)),
                   const SizedBox(height: 8),
                 ],
                 const _Steps([
@@ -97,7 +97,7 @@ class _Steps extends StatelessWidget {
                 CircleAvatar(
                   radius: 14,
                   backgroundColor: HsColors.cyan.withValues(alpha: 0.15),
-                  child: Text('${i + 1}', style: const TextStyle(color: HsColors.cyan, fontSize: 13)),
+                  child: Text('${i + 1}', style: TextStyle(color: HsColors.cyan, fontSize: 13)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(steps[i]))),

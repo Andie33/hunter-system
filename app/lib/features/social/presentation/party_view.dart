@@ -6,6 +6,7 @@ import '../../../core/widgets/system_panel.dart';
 import '../data/social_repository.dart';
 import 'social_tab.dart';
 import 'social_widgets.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Party (3-5 friends): shared streak when everyone clears, and vows the party witnesses.
 class PartyView extends ConsumerWidget {
@@ -17,7 +18,7 @@ class PartyView extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async => refreshSocial(ref),
       child: party.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (e, _) => Center(child: TextButton(onPressed: () => refreshSocial(ref), child: const Text('Could not load. Tap to retry.'))),
         data: (p) => p == null ? const _NoParty() : _PartyBody(p),
       ),
@@ -48,7 +49,7 @@ class _NoPartyState extends ConsumerState<_NoParty> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Form a party of 3-5 friends.', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Your party streak grows only on days when everyone clears their quests. '
               'Make vows and your party holds you to them.',
               style: TextStyle(color: HsColors.textDim),
@@ -86,31 +87,31 @@ class _PartyBody extends ConsumerWidget {
         Text(' ${p.streak}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       ]),
       Text(p.streak == 0 ? 'Party streak starts when everyone clears a day.' : '${p.streak}-day party streak. Nobody break it.',
-          style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+          style: TextStyle(color: HsColors.textDim, fontSize: 12)),
       const SizedBox(height: 12),
       for (final m in p.members)
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: PlayerAvatar(player: m.player),
           title: PlayerName(player: m.player),
-          subtitle: Text(playerLine(m.player), style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+          subtitle: Text(playerLine(m.player), style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           trailing: m.cleared
-              ? const Icon(Icons.check_circle, color: HsColors.gold)
-              : Text('${m.questsDone}/3', style: const TextStyle(color: HsColors.textDim)),
+              ? Icon(Icons.check_circle, color: HsColors.gold)
+              : Text('${m.questsDone}/3', style: TextStyle(color: HsColors.textDim)),
         ),
       if (p.members.length < 5)
-        const Text('Add friends from the Friends tab (tap a friend > Add to my party).',
+        Text('Add friends from the Friends tab (tap a friend > Add to my party).',
             style: TextStyle(color: HsColors.textDim, fontSize: 12)),
       const SizedBox(height: 16),
       Row(children: [
-        const Expanded(child: Text('VOWS', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12, fontWeight: FontWeight.w700))),
+        Expanded(child: Text('VOWS', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12, fontWeight: FontWeight.w700))),
         TextButton.icon(
           icon: const Icon(Icons.add, size: 18),
           label: const Text('MAKE A VOW'),
           onPressed: () => _makeVow(context, ref),
         ),
       ]),
-      if (active.isEmpty) const Text('No active vows.', style: TextStyle(color: HsColors.textDim)),
+      if (active.isEmpty) Text('No active vows.', style: TextStyle(color: HsColors.textDim)),
       for (final v in active)
         Card(
           color: HsColors.surface,
@@ -119,17 +120,17 @@ class _PartyBody extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(v.text, style: const TextStyle(fontWeight: FontWeight.w700)),
               Text('${v.mine ? 'Your vow' : v.owner} · day ${v.done}/${v.days}',
-                  style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                  style: TextStyle(color: HsColors.textDim, fontSize: 12)),
               const SizedBox(height: 6),
               LinearProgressIndicator(value: v.done / v.days, color: HsColors.gold, backgroundColor: HsColors.surfaceHigh),
               if (v.mine)
                 Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                   TextButton(
                     onPressed: () => runSocial(context, ref, () => repo.breakVow(v.id), done: 'Honesty counts. Try again.'),
-                    child: const Text('I BROKE IT', style: TextStyle(color: HsColors.textDim)),
+                    child: Text('I BROKE IT', style: TextStyle(color: HsColors.textDim)),
                   ),
                   if (v.checkedToday)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text('KEPT TODAY', style: TextStyle(color: HsColors.gold, fontWeight: FontWeight.w700)),
                     )
@@ -151,7 +152,7 @@ class _PartyBody extends ConsumerWidget {
             leading: Icon(v.status == 'kept' ? Icons.verified : Icons.heart_broken,
                 color: v.status == 'kept' ? HsColors.gold : HsColors.textDim),
             title: Text(v.text),
-            subtitle: Text('${v.mine ? 'You' : v.owner} · ${v.status}', style: const TextStyle(color: HsColors.textDim)),
+            subtitle: Text('${v.mine ? 'You' : v.owner} · ${v.status}', style: TextStyle(color: HsColors.textDim)),
           ),
       ],
       const SizedBox(height: 24),
@@ -170,7 +171,7 @@ class _PartyBody extends ConsumerWidget {
           );
           if (ok == true && context.mounted) await runSocial(context, ref, repo.leaveParty);
         },
-        child: const Text('Leave party', style: TextStyle(color: HsColors.textDim)),
+        child: Text('Leave party', style: TextStyle(color: HsColors.textDim)),
       ),
     ]);
   }
@@ -189,7 +190,7 @@ class _PartyBody extends ConsumerWidget {
               maxLength: 100,
               decoration: const InputDecoration(hintText: 'e.g. No phone in bed'),
             ),
-            const Text('Check in every day. Miss a day and your party is told.',
+            Text('Check in every day. Miss a day and your party is told.',
                 style: TextStyle(color: HsColors.textDim, fontSize: 12)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, children: [

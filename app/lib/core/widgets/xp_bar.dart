@@ -4,9 +4,10 @@ import '../../app/theme.dart';
 
 /// Glowing progress bar that animates whenever [value] changes.
 class XpBar extends StatelessWidget {
-  const XpBar({super.key, required this.value, this.color = HsColors.cyan, this.height = 8});
+  const XpBar({super.key, required this.value, Color? color, this.height = 8}) : _color = color;
   final double value;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? HsColors.cyan;
   final double height;
 
   @override

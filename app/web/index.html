@@ -18,17 +18,31 @@
   <title>Hunter System</title>
 
   <style>
-    html, body { margin: 0; height: 100%; background: #0A0C14; }
+    html, body { margin: 0; height: 100%; background: var(--bg, #0A0C14); }
     #splash { position: fixed; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 18px;
-      font: 600 13px/1.4 system-ui, sans-serif; letter-spacing: .2em; color: #3BE8FF;
+      font: 600 13px/1.4 system-ui, sans-serif; letter-spacing: .2em; color: var(--accent, #3BE8FF);
       transition: opacity .3s; }
     #splash img { width: 96px; height: 96px; animation: pulse 1.6s ease-in-out infinite; }
-    @keyframes pulse { 50% { transform: scale(1.06); filter: drop-shadow(0 0 14px #3BE8FF); } }
+    @keyframes pulse { 50% { transform: scale(1.06); filter: drop-shadow(0 0 14px var(--accent, #3BE8FF)); } }
   </style>
 </head>
 <body>
   <div id="splash"><img src="icons/Icon-192.png" alt=""><div>SYSTEM LOADING…</div></div>
+  <script>
+    // Theme colours (mirrors lib/app/theme.dart) so the splash and status bar match the saved theme.
+    window.hsThemes = { system: ['#0A0C14', '#3BE8FF'], daylight: ['#F3F5FA', '#0E7C9E'], crimson: ['#120809', '#FF4D5E'],
+                        emerald: ['#06110C', '#34E89E'], amethyst: ['#0D0A16', '#B58CFF'] };
+    window.hsSetChrome = function (bg, accent) {
+      document.documentElement.style.setProperty('--bg', bg);
+      document.documentElement.style.setProperty('--accent', accent);
+      var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', bg);
+    };
+    (function () {
+      var t = null; try { t = localStorage.getItem('hs.theme'); } catch (e) {}
+      var c = window.hsThemes[t] || window.hsThemes.system; window.hsSetChrome(c[0], c[1]);
+    })();
+  </script>
 
   <script>
     // Android/desktop Chrome: keep the install prompt so the app can show its own "Install" button.

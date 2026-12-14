@@ -31,19 +31,19 @@ Future<void> presentReward(BuildContext context, WidgetRef ref, AwardResult r, {
     title: 'QUEST COMPLETE',
     button: 'SHABASH!',
     body: Column(children: [
-      Text(questTitle, textAlign: TextAlign.center, style: const TextStyle(color: HsColors.textDim)),
+      Text(questTitle, textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
       const SizedBox(height: 14),
       CountUp(
         value: r.awarded,
         from: 0,
         prefix: '+',
         suffix: ' XP',
-        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: HsColors.cyan),
+        style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: HsColors.cyan),
       ),
-      Text(statNames[r.stat] ?? r.stat, style: const TextStyle(color: HsColors.textDim, letterSpacing: 2)),
+      Text(statNames[r.stat] ?? r.stat, style: TextStyle(color: HsColors.textDim, letterSpacing: 2)),
       if (r.crit) ...[
         const SizedBox(height: 12),
-        const _Tag('CRITICAL HIT!  x2', HsColors.gold),
+        _Tag('CRITICAL HIT!  x2', HsColors.gold),
       ],
       if (r.combo > 1) ...[
         const SizedBox(height: 8),
@@ -51,7 +51,7 @@ Future<void> presentReward(BuildContext context, WidgetRef ref, AwardResult r, {
       ],
       if (r.capped) ...[
         const SizedBox(height: 12),
-        const Text('Daily XP limit reached. Kal phir milte hain!',
+        Text('Daily XP limit reached. Kal phir milte hain!',
             textAlign: TextAlign.center, style: TextStyle(color: HsColors.danger)),
       ],
     ]),
@@ -79,12 +79,12 @@ Future<void> presentReward(BuildContext context, WidgetRef ref, AwardResult r, {
             title: 'TITLE UNLOCKED',
             accent: HsColors.gold,
             body: Column(children: [
-              const Text('A new title has been granted.', style: TextStyle(color: HsColors.textDim)),
+              Text('A new title has been granted.', style: TextStyle(color: HsColors.textDim)),
               const SizedBox(height: 12),
               Text('«${e.to}»', textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: HsColors.gold)),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: HsColors.gold)),
               const SizedBox(height: 8),
-              const Text('Equip it under You > Titles & chests.', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
+              Text('Equip it under You > Titles & chests.', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
             ]));
       case 'muscle_rank':
         fx.play(Fx.rankup);
@@ -115,10 +115,10 @@ Future<void> presentReward(BuildContext context, WidgetRef ref, AwardResult r, {
             title: 'CLASS CHANGE',
             accent: HsColors.violet,
             body: Column(children: [
-              const Text('Your path has shifted.', style: TextStyle(color: HsColors.textDim)),
+              Text('Your path has shifted.', style: TextStyle(color: HsColors.textDim)),
               const SizedBox(height: 12),
               Text(names[e.to] ?? e.to,
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: HsColors.violet)),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: HsColors.violet)),
             ]));
     }
   }

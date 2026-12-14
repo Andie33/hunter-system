@@ -165,13 +165,13 @@ class _AwakeningScreenState extends ConsumerState<AwakeningScreen> {
         final q = awakeningQuestions[_q];
         return ListView(padding: const EdgeInsets.all(20), children: [
           Row(children: [
-            Text('${_q + 1} / ${awakeningQuestions.length}', style: const TextStyle(color: HsColors.textDim)),
+            Text('${_q + 1} / ${awakeningQuestions.length}', style: TextStyle(color: HsColors.textDim)),
             const SizedBox(width: 12),
             Expanded(child: XpBar(value: (_q + 1) / awakeningQuestions.length, height: 6)),
           ]),
           const SizedBox(height: 28),
           Text(statNames[q.stat]!.toUpperCase(),
-              style: const TextStyle(color: HsColors.cyan, letterSpacing: 3, fontSize: 12)),
+              style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontSize: 12)),
           const SizedBox(height: 8),
           Text(q.text, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.3)),
           const SizedBox(height: 24),
@@ -240,9 +240,9 @@ class _AwakeningScreenState extends ConsumerState<AwakeningScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Icon(Icons.lock_outline, size: 16, color: HsColors.gold),
+                    Icon(Icons.lock_outline, size: 16, color: HsColors.gold),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(line, style: const TextStyle(color: HsColors.textDim))),
+                    Expanded(child: Text(line, style: TextStyle(color: HsColors.textDim))),
                   ]),
                 ),
             ]),
@@ -259,7 +259,7 @@ class _AwakeningScreenState extends ConsumerState<AwakeningScreen> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: HsColors.danger)),
+            Text(_error!, style: TextStyle(color: HsColors.danger)),
           ],
           const SizedBox(height: 24),
           FilledButton(onPressed: _submit, child: const Text('COMPLETE AWAKENING')),
@@ -403,10 +403,10 @@ class _ScanningState extends State<_Scanning> with SingleTickerProviderStateMixi
           ),
         ),
         const SizedBox(height: 28),
-        const Text('ANALYZING PLAYER…',
+        Text('ANALYZING PLAYER…',
             style: TextStyle(color: HsColors.cyan, letterSpacing: 4, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        const Text('Measuring strength, mind and discipline', style: TextStyle(color: HsColors.textDim)),
+        Text('Measuring strength, mind and discipline', style: TextStyle(color: HsColors.textDim)),
       ]),
     );
   }
@@ -414,6 +414,7 @@ class _ScanningState extends State<_Scanning> with SingleTickerProviderStateMixi
 
 class _ScanPainter extends CustomPainter {
   _ScanPainter(this.t);
+  final HsPalette pal = HsColors.current;
   final double t;
 
   @override
@@ -440,5 +441,5 @@ class _ScanPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ScanPainter old) => old.t != t;
+  bool shouldRepaint(_ScanPainter old) => old.t != t || old.pal != pal;
 }

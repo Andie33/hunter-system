@@ -1,5 +1,6 @@
 import 'dart:js_interop';
 
+import 'package:material_ui/material_ui.dart' show Color;
 import 'package:web/web.dart' as web;
 
 @JS('hsSfx')
@@ -22,5 +23,17 @@ String? platformPrefGet(String key) {
 void platformPrefSet(String key, String value) {
   try {
     web.window.localStorage.setItem(key, value);
+  } catch (_) {}
+}
+
+@JS('hsSetChrome')
+external void _setChrome(JSString bg, JSString accent);
+
+String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+/// Browser chrome (status bar colour, page background behind Flutter) follows the theme.
+void platformSetChrome(Color bg, Color accent) {
+  try {
+    _setChrome(_hex(bg).toJS, _hex(accent).toJS);
   } catch (_) {}
 }

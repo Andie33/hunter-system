@@ -8,6 +8,7 @@ import '../data/gym_repository.dart';
 import '../domain/gym.dart';
 import 'body_map.dart';
 import 'workout_screen.dart';
+import '../../../core/widgets/motion.dart';
 
 class GymTab extends ConsumerWidget {
   const GymTab({super.key});
@@ -22,7 +23,7 @@ class GymTab extends ConsumerWidget {
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: c, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
           const SizedBox(height: 8),
-          const Text('Private. Used only to compare your lifts with strength standards.',
+          Text('Private. Used only to compare your lifts with strength standards.',
               style: TextStyle(color: HsColors.textDim, fontSize: 12)),
         ]),
         actions: [
@@ -45,7 +46,7 @@ class GymTab extends ConsumerWidget {
       isScrollControlled: true,
       builder: (context) => SafeArea(
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
-          const Text('CHOOSE A PROGRAM', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
+          Text('CHOOSE A PROGRAM', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           for (final p in programs)
             ListTile(
@@ -53,7 +54,7 @@ class GymTab extends ConsumerWidget {
               title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
               subtitle: Text('${p.description}\n${p.days.map((d) => d.name).join(' · ')}'),
               isThreeLine: true,
-              trailing: p.code == g.programCode ? const Icon(Icons.check, color: HsColors.cyan) : null,
+              trailing: p.code == g.programCode ? Icon(Icons.check, color: HsColors.cyan) : null,
               onTap: () => Navigator.pop(context, p.code),
             ),
           if (g.programCode != null)
@@ -84,7 +85,7 @@ class GymTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final gym = ref.watch(gymProvider);
     return gym.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const HsLoader(),
       error: (_, _) => Center(
         child: TextButton(onPressed: () => ref.invalidate(gymProvider), child: const Text('Could not load. Tap to retry.')),
       ),
@@ -94,9 +95,9 @@ class GymTab extends ConsumerWidget {
           SystemPanel(
             title: 'STRENGTH',
             child: Column(children: [
-              BodyMap(ranks: {for (final m in g.muscles) m.code: m.rank}),
+              BodyMap(muscles: g.muscles),
               const SizedBox(height: 8),
-              Text('${g.weekSets} sets this week', style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+              Text('${g.weekSets} sets this week', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
             ]),
           ),
           const SizedBox(height: 16),
@@ -112,10 +113,10 @@ class GymTab extends ConsumerWidget {
               Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('PROGRAM', style: TextStyle(color: HsColors.textDim, fontSize: 11, letterSpacing: 2)),
+                    Text('PROGRAM', style: TextStyle(color: HsColors.textDim, fontSize: 11, letterSpacing: 2)),
                     Text(g.programName ?? 'Free training', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                     if (g.nextDayName != null)
-                      Text('Next: ${g.nextDayName}', style: const TextStyle(color: HsColors.cyan, fontSize: 13)),
+                      Text('Next: ${g.nextDayName}', style: TextStyle(color: HsColors.cyan, fontSize: 13)),
                   ]),
                 ),
                 TextButton(onPressed: () => _pickProgram(context, ref, g), child: const Text('CHANGE')),
@@ -139,17 +140,17 @@ class GymTab extends ConsumerWidget {
                   child: Text(
                     g.workoutsToday >= 2 ? 'Trained twice today. More sessions log, but earn no XP.' : 'Trained today. Shabash!',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: HsColors.textDim, fontSize: 12),
+                    style: TextStyle(color: HsColors.textDim, fontSize: 12),
                   ),
                 ),
             ]),
           ),
           const SizedBox(height: 20),
-          const Text('MUSCLE RANKS', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
+          Text('MUSCLE RANKS', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           for (final m in g.muscles) _MuscleRow(m: m),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Ranks compare your best lift (vs body weight) with strength standards. B = intermediate. '
             'A muscle untrained for 2+ weeks slowly loses rank.',
             style: TextStyle(color: HsColors.textDim, fontSize: 12, height: 1.4),
@@ -165,7 +166,7 @@ class GymTab extends ConsumerWidget {
           ),
           if (g.recent.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('RECENT', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
+            Text('RECENT', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
             for (final w in g.recent)
               ListTile(
                 contentPadding: EdgeInsets.zero,

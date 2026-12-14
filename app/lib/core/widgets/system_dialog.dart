@@ -9,8 +9,9 @@ Future<void> showSystemDialog(
   String title = 'SYSTEM',
   required Widget body,
   String button = 'OK',
-  Color accent = HsColors.cyan,
+  Color? accent,
 }) {
+  final accentColor = accent ?? HsColors.cyan;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -27,7 +28,7 @@ Future<void> showSystemDialog(
               type: MaterialType.transparency,
               child: SystemPanel(
                 title: title,
-                accent: accent,
+                accent: accentColor,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   body,
                   const SizedBox(height: 20),
@@ -35,8 +36,8 @@ Future<void> showSystemDialog(
                     width: double.infinity,
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: accent,
-                        side: BorderSide(color: accent.withValues(alpha: 0.6)),
+                        foregroundColor: accentColor,
+                        side: BorderSide(color: accentColor.withValues(alpha: 0.6)),
                         minimumSize: const Size.fromHeight(46),
                       ),
                       onPressed: () => Navigator.of(context).pop(),
@@ -67,21 +68,22 @@ Future<void> showLevelUp(
   required String from,
   required String to,
   String? caption,
-  Color color = HsColors.cyan,
+  Color? color,
 }) {
+  final c0 = color ?? HsColors.cyan;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: headline,
-    barrierColor: const Color(0xF2050608),
+    barrierColor: HsColors.bg.withValues(alpha: 0.95),
     transitionDuration: const Duration(milliseconds: 400),
     pageBuilder: (context, _, _) => GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.of(context).pop(),
       child: Material(
-        color: const Color(0xF0050608),
+        color: HsColors.bg.withValues(alpha: 0.94),
         child: SizedBox.expand(
-          child: Center(child: _LevelUpBody(headline: headline, from: from, to: to, caption: caption, color: color)),
+          child: Center(child: _LevelUpBody(headline: headline, from: from, to: to, caption: caption, color: c0)),
         ),
       ),
     ),
@@ -159,13 +161,13 @@ class _LevelUpBodyState extends State<_LevelUpBody> with SingleTickerProviderSta
             Opacity(
               opacity: ((t - 0.4) * 2).clamp(0, 1),
               child: Text(widget.caption!,
-                  textAlign: TextAlign.center, style: const TextStyle(color: HsColors.text, fontSize: 15)),
+                  textAlign: TextAlign.center, style: TextStyle(color: HsColors.text, fontSize: 15)),
             ),
           ],
           const SizedBox(height: 40),
           Opacity(
             opacity: ((t - 0.8) * 5).clamp(0, 1),
-            child: const Text('tap to continue', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
+            child: Text('tap to continue', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           ),
         ]);
       },

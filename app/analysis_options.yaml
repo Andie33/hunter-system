@@ -4,3 +4,8 @@ analyzer:
   exclude:
     - build/**
     - web/**
+
+linter:
+  rules:
+    # Optional colour params fall back to the live theme (HsColors), so they can't be initializing formals.
+    prefer_initializing_formals: false

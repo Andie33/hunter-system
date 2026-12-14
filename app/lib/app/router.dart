@@ -86,7 +86,7 @@ class _LoadingScreen extends ConsumerWidget {
           listenable: gate,
           builder: (context, _) => gate.status == GateStatus.error
               ? Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Text('Connection to the System failed.', style: TextStyle(color: HsColors.textDim)),
+                  Text('Connection to the System failed.', style: TextStyle(color: HsColors.textDim)),
                   const SizedBox(height: 12),
                   TextButton(onPressed: gate.refresh, child: const Text('RETRY')),
                 ])

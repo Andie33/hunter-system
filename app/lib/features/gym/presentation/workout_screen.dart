@@ -10,6 +10,7 @@ import '../../game/data/game_repository.dart';
 import '../../game/presentation/reward_presenter.dart';
 import '../data/gym_repository.dart';
 import '../domain/gym.dart';
+import '../../../core/widgets/motion.dart';
 
 class _Block {
   _Block(this.ex, this.sets, {this.target});
@@ -187,12 +188,12 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
         appBar: AppBar(
           title: Text(widget.day?.name ?? 'Workout'),
           actions: [
-            Center(child: Text(clock, style: const TextStyle(color: HsColors.cyan, fontFeatures: [FontFeature.tabularFigures()]))),
+            Center(child: Text(clock, style: TextStyle(color: HsColors.cyan, fontFeatures: [FontFeature.tabularFigures()]))),
             const SizedBox(width: 16),
           ],
         ),
         body: !_loaded
-            ? const Center(child: CircularProgressIndicator())
+            ? const HsLoader()
             : ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 120), children: [
                 if (_warmup)
                   Container(
@@ -204,7 +205,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
                       border: Border.all(color: HsColors.gold.withValues(alpha: 0.5)),
                     ),
                     child: Row(children: [
-                      const Icon(Icons.local_fire_department_outlined, color: HsColors.gold, size: 20),
+                      Icon(Icons.local_fire_department_outlined, color: HsColors.gold, size: 20),
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text('Warm up first: 5 minutes light cardio, then 1-2 light sets of your first lift.',
@@ -250,7 +251,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(b.ex.name, style: const TextStyle(fontWeight: FontWeight.w800)),
               Text('${muscleNames[b.ex.muscle]}${b.target == null ? '' : ' · target ${b.target}'}',
-                  style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                  style: TextStyle(color: HsColors.textDim, fontSize: 12)),
             ]),
           ),
           PopupMenuButton<String>(
@@ -265,7 +266,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
         if (b.hint != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Text(b.hint!, style: const TextStyle(color: HsColors.cyan, fontSize: 12)),
+            child: Text(b.hint!, style: TextStyle(color: HsColors.cyan, fontSize: 12)),
           ),
         for (var i = 0; i < b.sets.length; i++) _setRow(b, i),
         TextButton.icon(
@@ -285,7 +286,7 @@ class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
     return Opacity(
       opacity: s.done ? 0.6 : 1,
       child: Row(children: [
-        SizedBox(width: 28, child: Text('${i + 1}', style: const TextStyle(color: HsColors.textDim))),
+        SizedBox(width: 28, child: Text('${i + 1}', style: TextStyle(color: HsColors.textDim))),
         _Stepper(
           value: s.reps.toDouble(),
           step: 1,
@@ -399,7 +400,7 @@ class _ExercisePickerState extends State<_ExercisePicker> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                     child: Text(muscleNames[e.muscle]!.toUpperCase(),
-                        style: const TextStyle(color: HsColors.cyan, fontSize: 11, letterSpacing: 2)),
+                        style: TextStyle(color: HsColors.cyan, fontSize: 11, letterSpacing: 2)),
                   ),
                 ListTile(
                   dense: true,

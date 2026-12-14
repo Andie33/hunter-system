@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../social/presentation/social_widgets.dart';
 import '../data/competition_repository.dart';
+import '../../../core/widgets/motion.dart';
 
 /// League, ladders, area war and "how am I doing" comparisons. Every comparison ends with a next step.
 class ArenaView extends ConsumerWidget {
@@ -26,13 +27,14 @@ class ArenaView extends ConsumerWidget {
       );
 }
 
-const _tierColors = [Color(0xFFB07A45), Color(0xFFC9D3DD), HsColors.gold, Color(0xFF5FE3C0), Color(0xFF7FD8FF), HsColors.violet];
+List<Color> get _tierColors => [const Color(0xFFB07A45), const Color(0xFFC9D3DD), HsColors.gold, const Color(0xFF5FE3C0), const Color(0xFF7FD8FF), HsColors.violet];
 
 class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.child, this.accent = HsColors.cyan, this.trailing});
+  const _Card({required this.title, required this.child, Color? accent, this.trailing}) : _accent = accent;
   final String title;
   final Widget child;
-  final Color accent;
+  final Color? _accent;
+  Color get accent => _accent ?? HsColors.cyan;
   final Widget? trailing;
 
   @override
@@ -57,7 +59,7 @@ class _Card extends StatelessWidget {
 }
 
 Widget _loading(AsyncValue<Object?> v, Widget Function() data, VoidCallback retry) => v.when(
-      loading: () => const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator())),
+      loading: () => const Padding(padding: EdgeInsets.all(12), child: HsLoader()),
       error: (e, _) => TextButton(onPressed: retry, child: const Text('Could not load. Tap to retry.')),
       data: (_) => data(),
     );
@@ -68,11 +70,11 @@ class Arrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (delta == 0) return const Icon(Icons.remove, size: 14, color: HsColors.textDim);
+    if (delta == 0) return Icon(Icons.remove, size: 14, color: HsColors.textDim);
     final up = delta > 0;
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(up ? Icons.arrow_drop_up : Icons.arrow_drop_down, size: 20, color: up ? const Color(0xFF4ADE80) : HsColors.danger),
-      Text('${delta.abs()}', style: TextStyle(fontSize: 11, color: up ? const Color(0xFF4ADE80) : HsColors.danger)),
+      Icon(up ? Icons.arrow_drop_up : Icons.arrow_drop_down, size: 20, color: up ? HsColors.good : HsColors.danger),
+      Text('${delta.abs()}', style: TextStyle(fontSize: 11, color: up ? HsColors.good : HsColors.danger)),
     ]);
   }
 }
@@ -84,7 +86,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final zoneColor = switch (r.zone) { 'up' => const Color(0xFF4ADE80), 'down' => HsColors.danger, _ => null };
+    final zoneColor = switch (r.zone) { 'up' => HsColors.good, 'down' => HsColors.danger, _ => null };
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -94,14 +96,14 @@ class _Row extends StatelessWidget {
         border: Border(left: BorderSide(color: zoneColor ?? Colors.transparent, width: 3)),
       ),
       child: Row(children: [
-        SizedBox(width: 26, child: Text('${r.place}', style: const TextStyle(fontWeight: FontWeight.w800, color: HsColors.textDim))),
+        SizedBox(width: 26, child: Text('${r.place}', style: TextStyle(fontWeight: FontWeight.w800, color: HsColors.textDim))),
         PlayerAvatar(player: r.player, size: 30),
         const SizedBox(width: 8),
         Expanded(child: PlayerName(player: r.player, suffix: r.me ? ' (you)' : null)),
         if (showArrow) SizedBox(width: 34, child: Arrow(r.arrow)),
         SizedBox(
           width: 64,
-          child: Text('${r.points}', textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w700, color: HsColors.cyan)),
+          child: Text('${r.points}', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.w700, color: HsColors.cyan)),
         ),
       ]),
     );
@@ -121,7 +123,7 @@ class _LeagueCard extends ConsumerWidget {
       accent: color,
       trailing: l == null
           ? null
-          : Text('${l.season} · week ${l.seasonWeek}/${l.seasonWeeks}', style: const TextStyle(color: HsColors.textDim, fontSize: 11)),
+          : Text('${l.season} · week ${l.seasonWeek}/${l.seasonWeeks}', style: TextStyle(color: HsColors.textDim, fontSize: 11)),
       child: _loading(v, () {
         final me = l!.members.where((m) => m.me).firstOrNull;
         final days = l.weekEnds.difference(DateTime.now()).inDays + 1;
@@ -136,22 +138,22 @@ class _LeagueCard extends ConsumerWidget {
                   'down' => 'Last week: #${last['place']} of ${last['size']}. Dropped a league. Bounce back.',
                   _ => 'Last week: #${last['place']} of ${last['size']}. Held your league.',
                 },
-                style: const TextStyle(color: HsColors.textDim, fontSize: 12),
+                style: TextStyle(color: HsColors.textDim, fontSize: 12),
               ),
             ),
           for (final m in l.members) _Row(m, showArrow: false),
           const SizedBox(height: 6),
           if (l.zoneSize == 0)
-            const Text('Promotion opens when your league has 3+ hunters.', style: TextStyle(color: HsColors.textDim, fontSize: 12))
+            Text('Promotion opens when your league has 3+ hunters.', style: TextStyle(color: HsColors.textDim, fontSize: 12))
           else if (me?.zone == 'up')
             Text('Promotion zone. Hold it for $days more day${days == 1 ? '' : 's'}.',
-                style: const TextStyle(color: Color(0xFF4ADE80), fontSize: 12, fontWeight: FontWeight.w700))
+                style: TextStyle(color: HsColors.good, fontSize: 12, fontWeight: FontWeight.w700))
           else if (me?.zone == 'down')
-            const Text('Demotion zone. Clear today\'s quests to climb out.',
+            Text('Demotion zone. Clear today\'s quests to climb out.',
                 style: TextStyle(color: HsColors.danger, fontSize: 12, fontWeight: FontWeight.w700))
           else
             Text('Top ${l.zoneSize} go up, bottom ${l.zoneSize} go down. $days day${days == 1 ? '' : 's'} left.',
-                style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                style: TextStyle(color: HsColors.textDim, fontSize: 12)),
         ]);
       }, () => ref.invalidate(leagueProvider)),
     );
@@ -172,12 +174,12 @@ class _ComparisonCard extends ConsumerWidget {
         int n(String k) => (c[k] as num?)?.toInt() ?? 0;
         final week = n('week'), lastSame = n('last_week_same_point'), month = n('month'), prev = n('prev_month');
         final beaten = (c['peer_percent_beaten'] as num?)?.toInt();
-        Widget line(IconData icon, String text, {Color color = HsColors.text}) => Padding(
+        Widget line(IconData icon, String text, {Color? color}) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(icon, size: 18, color: HsColors.textDim),
                 const SizedBox(width: 8),
-                Expanded(child: Text(text, style: TextStyle(color: color))),
+                Expanded(child: Text(text, style: TextStyle(color: color ?? HsColors.text))),
               ]),
             );
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -226,7 +228,7 @@ class _LadderCardState extends ConsumerState<_LadderCard> {
         const SizedBox(height: 10),
         _loading(v, () {
           final l = v.value!;
-          if (l.hidden) return Text(l.reason ?? '', style: const TextStyle(color: HsColors.textDim));
+          if (l.hidden) return Text(l.reason ?? '', style: TextStyle(color: HsColors.textDim));
           final rows = l.rows;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (l.place != null)
@@ -239,7 +241,7 @@ class _LadderCardState extends ConsumerState<_LadderCard> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: HsColors.gold.withValues(alpha: 0.15)),
-                    child: Text('TOP ${l.topPercent}%', style: const TextStyle(color: HsColors.gold, fontSize: 11, fontWeight: FontWeight.w800)),
+                    child: Text('TOP ${l.topPercent}%', style: TextStyle(color: HsColors.gold, fontSize: 11, fontWeight: FontWeight.w800)),
                   ),
                 const SizedBox(width: 6),
                 Arrow(l.arrow),
@@ -248,10 +250,10 @@ class _LadderCardState extends ConsumerState<_LadderCard> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('Pass ${l.nextName}: ${l.nextGap} XP to go. A quest or two does it.',
-                    style: const TextStyle(color: HsColors.cyan, fontSize: 12)),
+                    style: TextStyle(color: HsColors.cyan, fontSize: 12)),
               )
             else if (l.place == 1)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 4),
                 child: Text('You\'re #1. Everyone is chasing you now.', style: TextStyle(color: HsColors.gold, fontSize: 12)),
               ),
@@ -259,12 +261,12 @@ class _LadderCardState extends ConsumerState<_LadderCard> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('Passed you today: ${l.passedMe.join(', ')}. Take your spot back.',
-                    style: const TextStyle(color: HsColors.danger, fontSize: 12)),
+                    style: TextStyle(color: HsColors.danger, fontSize: 12)),
               ),
             const SizedBox(height: 8),
             for (final (i, r) in rows.indexed) ...[
               if (i > 0 && r.place > rows[i - 1].place + 1)
-                const Padding(padding: EdgeInsets.symmetric(vertical: 2), child: Center(child: Text('···', style: TextStyle(color: HsColors.textDim)))),
+                Padding(padding: EdgeInsets.symmetric(vertical: 2), child: Center(child: Text('···', style: TextStyle(color: HsColors.textDim)))),
               _Row(r),
             ],
           ]);
@@ -283,10 +285,10 @@ class _WarCard extends ConsumerWidget {
     return _Card(
       title: 'AREA WAR',
       accent: HsColors.danger,
-      trailing: v.value == null ? null : Text('${v.value!.daysLeft} days left', style: const TextStyle(color: HsColors.textDim, fontSize: 11)),
+      trailing: v.value == null ? null : Text('${v.value!.daysLeft} days left', style: TextStyle(color: HsColors.textDim, fontSize: 11)),
       child: _loading(v, () {
         final w = v.value;
-        if (w == null) return const Text('Set your city in your profile to join.', style: TextStyle(color: HsColors.textDim));
+        if (w == null) return Text('Set your city in your profile to join.', style: TextStyle(color: HsColors.textDim));
         final top = w.standings.isEmpty ? 1.0 : max(1.0, (w.standings.first['points'] as num? ?? 1).toDouble());
         final mine = w.mine;
         final myAreaPts = (mine?['points'] as num?)?.toInt() ?? 0;
@@ -295,7 +297,7 @@ class _WarCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(children: [
-                SizedBox(width: 22, child: Text('${s['place']}', style: const TextStyle(color: HsColors.textDim, fontWeight: FontWeight.w800))),
+                SizedBox(width: 22, child: Text('${s['place']}', style: TextStyle(color: HsColors.textDim, fontWeight: FontWeight.w800))),
                 SizedBox(
                   width: 52,
                   child: Text('${s['area']}',
@@ -320,16 +322,16 @@ class _WarCard extends ConsumerWidget {
             Text(
               'You gave ${w.myPoints} XP: ${myAreaPts == 0 ? 0 : (w.myPoints * 100 / myAreaPts).round()}% of ${w.myArea}\'s total. '
               '${mine['place'] == 1 ? 'Hold the lead.' : 'Every quest pushes ${w.myArea} up.'}',
-              style: const TextStyle(color: HsColors.textDim, fontSize: 12),
+              style: TextStyle(color: HsColors.textDim, fontSize: 12),
             ),
           if (w.lastWinner != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('Last month\'s champion: ${w.lastWinner}', style: const TextStyle(color: HsColors.gold, fontSize: 12)),
+              child: Text('Last month\'s champion: ${w.lastWinner}', style: TextStyle(color: HsColors.gold, fontSize: 12)),
             ),
           if (w.myArea != null) ...[
             const SizedBox(height: 12),
-            Text('${w.myArea} HALL OF FAME', style: const TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w700)),
+            Text('${w.myArea} HALL OF FAME', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 11, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             if (w.captain != null) _role(Icons.shield_outlined, 'Captain', w.captain!.name, w.captain!.isBot),
             if (w.mvp != null) _role(Icons.star_outline, 'MVP last week', w.mvp!.name, w.mvp!.isBot),
@@ -342,7 +344,7 @@ class _WarCard extends ConsumerWidget {
                 ),
             ]),
             const SizedBox(height: 4),
-            const Text('Beat a #1 in their stat to take the spot.', style: TextStyle(color: HsColors.textDim, fontSize: 11)),
+            Text('Beat a #1 in their stat to take the spot.', style: TextStyle(color: HsColors.textDim, fontSize: 11)),
           ],
         ]);
       }, () => ref.invalidate(areaWarProvider)),
@@ -354,7 +356,7 @@ class _WarCard extends ConsumerWidget {
         child: Row(children: [
           Icon(icon, size: 16, color: HsColors.gold),
           const SizedBox(width: 6),
-          Text('$role: ', style: const TextStyle(color: HsColors.textDim)),
+          Text('$role: ', style: TextStyle(color: HsColors.textDim)),
           Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
           if (bot) const BotChip(),
         ]),

@@ -12,6 +12,7 @@ import '../../game/presentation/reward_presenter.dart';
 import '../../social/data/social_repository.dart';
 import '../../social/presentation/social_widgets.dart';
 import '../data/competition_repository.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Co-focus raid: focus together. If anyone leaves (switches app / closes it), the party loses the loot.
 class RaidScreen extends ConsumerWidget {
@@ -24,7 +25,7 @@ class RaidScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('CO-FOCUS RAID')),
       body: SafeArea(
         child: raid.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const HsLoader(),
           error: (e, _) => Center(child: TextButton(onPressed: () => ref.invalidate(raidProvider), child: const Text('Could not load. Tap to retry.'))),
           data: (r) => switch (r?.status) {
             null => const _NewRaid(),
@@ -101,20 +102,20 @@ class _Lobby extends ConsumerWidget {
     return ListView(padding: const EdgeInsets.all(20), children: [
       Text('${r.minutes}-MINUTE RAID', textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 2)),
       const SizedBox(height: 4),
-      const Text('Lobby', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
+      Text('Lobby', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
       const SizedBox(height: 12),
       _Members(r),
       if (r.host) ...[
         const SizedBox(height: 8),
-        const Text('INVITE FRIENDS', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
-        if (friends.isEmpty) const Text('Add friends in Social first.', style: TextStyle(color: HsColors.textDim)),
+        Text('INVITE FRIENDS', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
+        if (friends.isEmpty) Text('Add friends in Social first.', style: TextStyle(color: HsColors.textDim)),
         for (final f in friends.where((f) => !inRaid.contains(f.id)))
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: PlayerAvatar(player: f),
             title: PlayerName(player: f),
             trailing: IconButton(
-              icon: const Icon(Icons.add_circle_outline, color: HsColors.cyan),
+              icon: Icon(Icons.add_circle_outline, color: HsColors.cyan),
               onPressed: () => _run(context, ref, () async {
                 final res = await repo.invite(f.id);
                 if (context.mounted && res != 'joined') {
@@ -135,11 +136,11 @@ class _Lobby extends ConsumerWidget {
       ] else if (r.invited)
         FilledButton(onPressed: () => _run(context, ref, () => repo.joinRaid(r.id)), child: const Text('JOIN RAID'))
       else
-        const Text('Waiting for the host to start...', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
+        Text('Waiting for the host to start...', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
       const SizedBox(height: 8),
       TextButton(
         onPressed: () => _run(context, ref, () => repo.leaveRaid(r.id)),
-        child: Text(r.host ? 'Cancel raid' : 'Leave', style: const TextStyle(color: HsColors.textDim)),
+        child: Text(r.host ? 'Cancel raid' : 'Leave', style: TextStyle(color: HsColors.textDim)),
       ),
     ]);
   }
@@ -254,7 +255,7 @@ class _ActiveState extends ConsumerState<_Active> {
         ),
       ),
       const SizedBox(height: 16),
-      const Text('Stay in the app (the screen stays on). If anyone leaves, the party loses the loot.',
+      Text('Stay in the app (the screen stays on). If anyone leaves, the party loses the loot.',
           textAlign: TextAlign.center, style: TextStyle(color: HsColors.danger)),
       const SizedBox(height: 12),
       _Members(widget.r),
@@ -271,13 +272,13 @@ class _ActiveState extends ConsumerState<_Active> {
                 content: const Text('The raid fails for everyone and nobody gets the loot.'),
                 actions: [
                   TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('STAY')),
-                  TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('ABANDON', style: TextStyle(color: HsColors.danger))),
+                  TextButton(onPressed: () => Navigator.pop(c, true), child: Text('ABANDON', style: TextStyle(color: HsColors.danger))),
                 ],
               ),
             );
             if (ok == true) await _leave();
           },
-          child: const Text('Abandon', style: TextStyle(color: HsColors.danger)),
+          child: Text('Abandon', style: TextStyle(color: HsColors.danger)),
         ),
     ]);
   }

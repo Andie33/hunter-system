@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../data/social_repository.dart';
 import 'social_widgets.dart';
+import '../../../core/widgets/motion.dart';
 
 const _icons = {
   'friend': Icons.person_add_alt,
@@ -58,17 +59,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('NOTIFICATIONS')),
       body: list.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (e, _) => Center(child: Text(errorText(e))),
         data: (l) => l.isEmpty
-            ? const Center(child: Text('Nothing yet.', style: TextStyle(color: HsColors.textDim)))
+            ? Center(child: Text('Nothing yet.', style: TextStyle(color: HsColors.textDim)))
             : ListView(children: [
                 for (final n in l)
                   ListTile(
                     leading: Icon(_icons[n.kind] ?? Icons.notifications_none, color: n.read ? HsColors.textDim : HsColors.cyan),
                     title: Text(n.title, style: TextStyle(fontWeight: n.read ? FontWeight.w400 : FontWeight.w700)),
-                    subtitle: n.body.isEmpty ? null : Text(n.body, style: const TextStyle(color: HsColors.textDim)),
-                    trailing: Text(ago(n.at), style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+                    subtitle: n.body.isEmpty ? null : Text(n.body, style: TextStyle(color: HsColors.textDim)),
+                    trailing: Text(ago(n.at), style: TextStyle(color: HsColors.textDim, fontSize: 12)),
                   ),
               ]),
       ),

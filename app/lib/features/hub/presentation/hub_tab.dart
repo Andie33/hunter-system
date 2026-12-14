@@ -43,11 +43,11 @@ class HubTab extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(dash?.displayName ?? 'Hunter', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
                   if (rewards.equipped != null)
-                    Text('«${rewards.equipped!.name}»', style: const TextStyle(color: HsColors.gold)),
+                    Text('«${rewards.equipped!.name}»', style: TextStyle(color: HsColors.gold)),
                   Text('${rewards.rank}-Rank${dash?.className != null ? ' · ${dash!.className}' : ''}',
                       style: TextStyle(color: rankColor(rewards.rank))),
                   const SizedBox(height: 6),
-                  const Text('Tap to edit avatar', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
+                  Text('Tap to edit avatar', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
                 ]),
               ),
             ]),
@@ -74,7 +74,7 @@ class HubTab extends ConsumerWidget {
       if (!deen)
         TextButton(
           onPressed: () => context.push('/settings'),
-          child: const Text('Turn on the private Deen tracker in Settings', style: TextStyle(color: HsColors.textDim)),
+          child: Text('Turn on the private Deen tracker in Settings', style: TextStyle(color: HsColors.textDim)),
         ),
     ]);
   }

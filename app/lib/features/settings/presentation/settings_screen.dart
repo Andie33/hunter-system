@@ -37,6 +37,8 @@ class SettingsScreen extends ConsumerWidget {
       body: SafeArea(
         child: ListView(
           children: [
+            const _ThemePicker(),
+            const Divider(),
             SwitchListTile(
               secondary: const Icon(Icons.volume_up_outlined),
               title: const Text('Sound effects'),
@@ -50,12 +52,12 @@ class SettingsScreen extends ConsumerWidget {
               value: fb.haptics,
               onChanged: (v) => save(haptics: v),
             ),
-            const Divider(color: HsColors.surfaceHigh),
+            Divider(color: HsColors.surfaceHigh),
             const _GameSettings(),
             const _DeenToggle(),
             const _ComparisonToggle(),
             const _PushToggle(),
-            const Divider(color: HsColors.surfaceHigh),
+            Divider(color: HsColors.surfaceHigh),
             ListTile(
               leading: const Icon(Icons.badge_outlined),
               title: const Text('Edit profile'),
@@ -66,11 +68,11 @@ class SettingsScreen extends ConsumerWidget {
               title: const Text('Install on home screen'),
               onTap: () => context.push('/install'),
             ),
-            const Divider(color: HsColors.surfaceHigh),
+            Divider(color: HsColors.surfaceHigh),
             const _StartOver(),
             ListTile(
-              leading: const Icon(Icons.logout, color: HsColors.danger),
-              title: const Text('Sign out', style: TextStyle(color: HsColors.danger)),
+              leading: Icon(Icons.logout, color: HsColors.danger),
+              title: Text('Sign out', style: TextStyle(color: HsColors.danger)),
               onTap: () => ref.read(authRepositoryProvider).signOut(),
             ),
           ],
@@ -142,7 +144,7 @@ class _GameSettings extends ConsumerWidget {
         backgroundColor: HsColors.surface,
         title: const Text('Busy mode'),
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text('Exams, travel, sickness: one easy quest a day keeps your streak alive.',
                 style: TextStyle(color: HsColors.textDim)),
@@ -152,7 +154,7 @@ class _GameSettings extends ConsumerWidget {
           if (active)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, 0),
-              child: const Text('Turn off', style: TextStyle(color: HsColors.danger)),
+              child: Text('Turn off', style: TextStyle(color: HsColors.danger)),
             ),
         ],
       ),
@@ -373,7 +375,7 @@ class _StartOver extends ConsumerWidget {
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('CANCEL')),
             TextButton(
               onPressed: text.text.trim() == 'RESET' ? () => Navigator.pop(c, true) : null,
-              child: const Text('START OVER', style: TextStyle(color: HsColors.danger)),
+              child: Text('START OVER', style: TextStyle(color: HsColors.danger)),
             ),
           ],
         ),
@@ -394,9 +396,100 @@ class _StartOver extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListTile(
-        leading: const Icon(Icons.restart_alt, color: HsColors.danger),
-        title: const Text('Start over', style: TextStyle(color: HsColors.danger)),
+        leading: Icon(Icons.restart_alt, color: HsColors.danger),
+        title: Text('Start over', style: TextStyle(color: HsColors.danger)),
         subtitle: const Text('Erase all progress and redo the Awakening'),
         onTap: () => _confirm(context, ref),
       );
+}
+
+/// Theme cards: tap to switch instantly (saved on this device).
+class _ThemePicker extends ConsumerWidget {
+  const _ThemePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(themeProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 0, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('THEME', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 118,
+          child: ListView(scrollDirection: Axis.horizontal, children: [
+            for (final p in hsPalettes)
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: _ThemeCard(
+                  palette: p,
+                  selected: p.id == current.id,
+                  onTap: () {
+                    ref.read(feedbackProvider.notifier).play(Fx.tap);
+                    ref.read(themeProvider.notifier).select(p);
+                  },
+                ),
+              ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _ThemeCard extends StatelessWidget {
+  const _ThemeCard({required this.palette, required this.selected, required this.onTap});
+  final HsPalette palette;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${p.name} theme',
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          width: 92,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: p.bg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: selected ? p.cyan : p.surfaceHigh, width: selected ? 2 : 1),
+            boxShadow: selected ? [BoxShadow(color: p.cyan.withValues(alpha: 0.35), blurRadius: 14)] : const [],
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // mini preview: a card with an accent bar and two text lines
+            Container(
+              height: 46,
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(8)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(height: 5, width: 40, decoration: BoxDecoration(color: p.text, borderRadius: BorderRadius.circular(3))),
+                const SizedBox(height: 4),
+                Container(height: 4, width: 28, decoration: BoxDecoration(color: p.textDim, borderRadius: BorderRadius.circular(3))),
+                const Spacer(),
+                Container(height: 6, decoration: BoxDecoration(color: p.cyan, borderRadius: BorderRadius.circular(3))),
+              ]),
+            ),
+            const Spacer(),
+            Row(children: [
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: p.cyan, shape: BoxShape.circle)),
+              const SizedBox(width: 3),
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: p.violet, shape: BoxShape.circle)),
+              const Spacer(),
+              if (selected) Icon(Icons.check_circle, size: 16, color: p.cyan),
+            ]),
+            const SizedBox(height: 4),
+            Text(p.name, style: TextStyle(color: p.text, fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    );
+  }
 }

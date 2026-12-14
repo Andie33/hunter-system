@@ -11,6 +11,7 @@ import '../../../core/widgets/system_panel.dart';
 import '../../game/data/game_repository.dart';
 import '../../game/domain/today.dart';
 import '../../game/presentation/reward_presenter.dart';
+import '../../../core/widgets/motion.dart';
 
 /// Pomodoro-style focus timer. The server records the start time and refuses to
 /// finish a session early, so the reward can't be faked by changing the phone clock.
@@ -21,7 +22,7 @@ class FocusTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
     return today.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const HsLoader(),
       error: (_, _) => Center(
         child: TextButton(onPressed: () => refreshGame(ref), child: const Text('Could not load. Tap to retry.')),
       ),
@@ -74,7 +75,7 @@ class _FocusSetupState extends ConsumerState<_FocusSetup> {
         child: Text('Phone face down. One task. The System is timing you.', textAlign: TextAlign.center),
       ),
       const SizedBox(height: 24),
-      const Text('DURATION', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
+      Text('DURATION', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final m in const [15, 25, 45, 60, 90])
@@ -102,14 +103,14 @@ class _FocusSetupState extends ConsumerState<_FocusSetup> {
       ),
       const SizedBox(height: 16),
       Text('Focus today: ${widget.today.focusMinutesToday} min  ·  2 XP per minute (Intelligence)',
-          textAlign: TextAlign.center, style: const TextStyle(color: HsColors.textDim, fontSize: 12)),
+          textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
       if (openFocusQuests.isNotEmpty) ...[
         const SizedBox(height: 20),
         for (final q in openFocusQuests)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text('Quest: ${q.title}  (${q.progress}/${q.target} min)',
-                textAlign: TextAlign.center, style: const TextStyle(color: HsColors.cyan, fontSize: 13)),
+                textAlign: TextAlign.center, style: TextStyle(color: HsColors.cyan, fontSize: 13)),
           ),
       ],
     ]);
@@ -183,7 +184,7 @@ class _FocusRunningState extends ConsumerState<_FocusRunning> {
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('KEEP GOING')),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('GIVE UP', style: TextStyle(color: HsColors.danger)),
+            child: Text('GIVE UP', style: TextStyle(color: HsColors.danger)),
           ),
         ],
       ),
@@ -204,7 +205,7 @@ class _FocusRunningState extends ConsumerState<_FocusRunning> {
       const SizedBox(height: 12),
       if (widget.session.label != null)
         Text(widget.session.label!,
-            textAlign: TextAlign.center, style: const TextStyle(color: HsColors.textDim, fontSize: 15)),
+            textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, fontSize: 15)),
       const SizedBox(height: 20),
       Center(
         child: SizedBox(
@@ -217,7 +218,7 @@ class _FocusRunningState extends ConsumerState<_FocusRunning> {
                 Text(done ? 'DONE' : '$mm:$ss',
                     style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w800, letterSpacing: 2)),
                 Text('${widget.session.plannedMin} MIN FOCUS',
-                    style: const TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
+                    style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
               ]),
             ),
           ),
@@ -234,12 +235,12 @@ class _FocusRunningState extends ConsumerState<_FocusRunning> {
               : const Text('CLAIM REWARD'),
         )
       else ...[
-        const Text('Stay on task. You can leave the app; the timer keeps running.',
+        Text('Stay on task. You can leave the app; the timer keeps running.',
             textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim)),
         const SizedBox(height: 20),
         TextButton(
           onPressed: _abandon,
-          child: const Text('Give up', style: TextStyle(color: HsColors.danger)),
+          child: Text('Give up', style: TextStyle(color: HsColors.danger)),
         ),
       ],
     ]);
@@ -248,6 +249,7 @@ class _FocusRunningState extends ConsumerState<_FocusRunning> {
 
 class _RingPainter extends CustomPainter {
   _RingPainter(this.progress);
+  final HsPalette pal = HsColors.current;
   final double progress;
 
   @override
@@ -268,5 +270,5 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress;
+  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.pal != pal;
 }

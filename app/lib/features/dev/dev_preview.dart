@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../settings/presentation/settings_screen.dart';
 
 import '../../app/theme.dart';
 import '../../core/widgets/system_dialog.dart';
@@ -62,6 +63,7 @@ final devRoutes = [
     ('/dev/notifications', const NotificationsScreen()),
     ('/dev/raid', const RaidScreen()),
     ('/dev/compare', const CompareScreen(userId: 'b4')),
+    ('/dev/settings', const SettingsScreen()),
   ] as List<(String, Widget)>)
     GoRoute(path: path, builder: (_, _) {
       _installFakes();

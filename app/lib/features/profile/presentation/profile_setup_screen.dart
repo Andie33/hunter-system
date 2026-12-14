@@ -114,7 +114,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ],
                   ),
                   if (_age == '13-17')
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text('Under 18: your area stays hidden from other players.',
                           style: TextStyle(color: HsColors.textDim, fontSize: 12)),
@@ -151,7 +151,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(_error!, style: const TextStyle(color: HsColors.danger)),
+                    Text(_error!, style: TextStyle(color: HsColors.danger)),
                   ],
                   const SizedBox(height: 28),
                   FilledButton(
@@ -178,6 +178,6 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 20, bottom: 10),
         child: Text(text.toUpperCase(),
-            style: const TextStyle(color: HsColors.textDim, letterSpacing: 1.5, fontSize: 12)),
+            style: TextStyle(color: HsColors.textDim, letterSpacing: 1.5, fontSize: 12)),
       );
 }

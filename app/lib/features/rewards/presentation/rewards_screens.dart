@@ -13,6 +13,7 @@ import '../../game/domain/models.dart';
 import '../../game/presentation/reward_presenter.dart';
 import '../data/rewards_repository.dart';
 import 'avatar_view.dart';
+import '../../../core/widgets/motion.dart';
 
 Color rarityColor(String r) => switch (r) {
       'common' => const Color(0xFF5BD68A),
@@ -45,9 +46,9 @@ Future<void> openChest(BuildContext context, WidgetRef ref, ChestInfo chest) asy
         const SizedBox(height: 10),
         Text(r.cosmetic!, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: c)),
         Text('${r.rarity!.toUpperCase()} · ${slotNames[r.slot] ?? r.slot}',
-            style: const TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
+            style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 12)),
         const SizedBox(height: 10),
-        const Text('Equip it in your avatar.', style: TextStyle(color: HsColors.textDim)),
+        Text('Equip it in your avatar.', style: TextStyle(color: HsColors.textDim)),
       ]),
     );
   } catch (_) {
@@ -80,7 +81,7 @@ class _ChestTile extends StatelessWidget {
           const SizedBox(height: 6),
           Text(chest.rarity.toUpperCase(), style: TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
           Text(switch (chest.source) { 'day' => 'Day cleared', 'boss' => 'Boss loot', 'dungeon' => 'Dungeon', _ => chest.source },
-              style: const TextStyle(color: HsColors.textDim, fontSize: 10)),
+              style: TextStyle(color: HsColors.textDim, fontSize: 10)),
         ]),
       ),
     );
@@ -96,24 +97,24 @@ class TitlesChestsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('TITLES & CHESTS')),
       body: data.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (_, _) => Center(child: TextButton(onPressed: () => ref.invalidate(rewardsProvider), child: const Text('Retry'))),
         data: (r) => ListView(padding: const EdgeInsets.all(16), children: [
-          const Text('CHESTS', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
+          Text('CHESTS', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text('Earned only, never sold. Clear a day, beat a boss or a dungeon to get one.',
+          Text('Earned only, never sold. Clear a day, beat a boss or a dungeon to get one.',
               style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           const SizedBox(height: 10),
           if (r.chests.isEmpty)
-            const Text('No chests waiting.', style: TextStyle(color: HsColors.textDim))
+            Text('No chests waiting.', style: TextStyle(color: HsColors.textDim))
           else
             Wrap(spacing: 10, runSpacing: 10, children: [
               for (final c in r.chests) _ChestTile(chest: c, onTap: () => openChest(context, ref, c)),
             ]),
           const SizedBox(height: 24),
-          const Text('TITLES', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
+          Text('TITLES', style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text('Equip one. Its small XP bonus applies to every award.', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
+          Text('Equip one. Its small XP bonus applies to every award.', style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           const SizedBox(height: 8),
           for (final t in r.titles)
             Opacity(
@@ -183,7 +184,7 @@ class _AvatarScreenState extends ConsumerState<AvatarScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('AVATAR')),
       body: data.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const HsLoader(),
         error: (_, _) => Center(child: TextButton(onPressed: () => ref.invalidate(rewardsProvider), child: const Text('Retry'))),
         data: (r) {
           _cfg ??= {...defaultAvatar, ...r.avatar};
@@ -309,7 +310,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
         future: _data,
         builder: (context, snap) {
           if (snap.hasError) return const Center(child: Text('Could not load the recap.'));
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return const HsLoader();
           final (r, rw) = snap.data!;
           return ListView(padding: const EdgeInsets.all(16), children: [
             RepaintBoundary(key: _key, child: RecapCard(recap: r, avatar: rw.avatar)),
@@ -321,7 +322,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> {
               label: const Text('SHARE'),
             ),
             const SizedBox(height: 8),
-            const Text('Only what is on the card is shared. Journal and Deen never appear.',
+            Text('Only what is on the card is shared. Journal and Deen never appear.',
                 textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, fontSize: 12)),
           ]);
         },
@@ -367,24 +368,24 @@ class RecapCard extends StatelessWidget {
               Text(p['name'] as String? ?? 'Hunter', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
               Text('$rank-Rank · Level ${p['level']}${p['class'] != null ? ' · ${p['class']}' : ''}',
                   style: TextStyle(color: rankColor(rank), fontSize: 12)),
-              if (p['title'] != null) Text('«${p['title']}»', style: const TextStyle(color: HsColors.gold, fontSize: 12)),
+              if (p['title'] != null) Text('«${p['title']}»', style: TextStyle(color: HsColors.gold, fontSize: 12)),
             ]),
           ),
         ]),
         const SizedBox(height: 16),
-        Text('[ ${recap['day']} ]', textAlign: TextAlign.center, style: const TextStyle(color: HsColors.cyan, letterSpacing: 3, fontSize: 12)),
+        Text('[ ${recap['day']} ]', textAlign: TextAlign.center, style: TextStyle(color: HsColors.cyan, letterSpacing: 3, fontSize: 12)),
         const SizedBox(height: 6),
-        Text('+${recap['xp']} XP', textAlign: TextAlign.center, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: HsColors.cyan)),
+        Text('+${recap['xp']} XP', textAlign: TextAlign.center, style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: HsColors.cyan)),
         if ((recap['streak'] as num? ?? 0) > 0)
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.local_fire_department, color: HsColors.gold, size: 16),
-            Text(' ${recap['streak']}-day streak', style: const TextStyle(color: HsColors.gold)),
+            Icon(Icons.local_fire_department, color: HsColors.gold, size: 16),
+            Text(' ${recap['streak']}-day streak', style: TextStyle(color: HsColors.gold)),
           ]),
         const SizedBox(height: 14),
-        const Text('TODAY YOU DEFEATED', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 11)),
+        Text('TODAY YOU DEFEATED', style: TextStyle(color: HsColors.textDim, letterSpacing: 2, fontSize: 11)),
         const SizedBox(height: 6),
         if (defeated.isEmpty)
-          const Text('Nothing yet. The day is not over.', style: TextStyle(color: HsColors.textDim))
+          Text('Nothing yet. The day is not over.', style: TextStyle(color: HsColors.textDim))
         else
           for (final d in defeated.take(8))
             Padding(
@@ -407,7 +408,7 @@ class RecapCard extends StatelessWidget {
           ]),
         ],
         const SizedBox(height: 14),
-        const Text('HUNTER SYSTEM', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, letterSpacing: 4, fontSize: 10)),
+        Text('HUNTER SYSTEM', textAlign: TextAlign.center, style: TextStyle(color: HsColors.textDim, letterSpacing: 4, fontSize: 10)),
       ]),
     );
   }

@@ -4,11 +4,12 @@ import '../../app/theme.dart';
 
 /// The glowing "System" window used for System messages and key cards.
 class SystemPanel extends StatelessWidget {
-  const SystemPanel({super.key, this.title = 'SYSTEM', required this.child, this.accent = HsColors.cyan});
+  const SystemPanel({super.key, this.title = 'SYSTEM', required this.child, Color? accent}) : _accent = accent;
 
   final String title;
   final Widget child;
-  final Color accent;
+  final Color? _accent;
+  Color get accent => _accent ?? HsColors.cyan;
 
   @override
   Widget build(BuildContext context) {

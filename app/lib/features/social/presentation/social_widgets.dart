@@ -16,7 +16,7 @@ class BotChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
           border: Border.all(color: HsColors.textDim.withValues(alpha: 0.7)),
         ),
-        child: const Text('BOT', style: TextStyle(color: HsColors.textDim, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
+        child: Text('BOT', style: TextStyle(color: HsColors.textDim, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
       );
 }
 
@@ -69,9 +69,10 @@ String ago(DateTime t) {
 
 /// Two-sided bar: my share vs theirs.
 class VersusBar extends StatelessWidget {
-  const VersusBar({super.key, required this.mine, required this.theirs, this.color = HsColors.cyan});
+  const VersusBar({super.key, required this.mine, required this.theirs, Color? color}) : _color = color;
   final int mine, theirs;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? HsColors.cyan;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +84,7 @@ class VersusBar extends StatelessWidget {
         height: 8,
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(flex: (f * 1000).round().clamp(1, 999), child: ColoredBox(color: color)),
-          Expanded(flex: ((1 - f) * 1000).round().clamp(1, 999), child: const ColoredBox(color: HsColors.danger)),
+          Expanded(flex: ((1 - f) * 1000).round().clamp(1, 999), child: ColoredBox(color: HsColors.danger)),
         ]),
       ),
     );
